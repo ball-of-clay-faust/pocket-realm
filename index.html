@@ -33,9 +33,15 @@ button:disabled{opacity:.4}
 small{color:var(--mut)}
 .foe{text-align:center;font-size:17px}
 .foe b{font-size:20px}
+.stage{height:150px;border-radius:12px;border:1px solid var(--line);margin-bottom:10px;display:flex;align-items:flex-end;justify-content:space-between;padding:10px 18px;overflow:hidden}
+canvas{image-rendering:pixelated}
+.hit{animation:fl .4s}@keyframes fl{0%,50%{filter:brightness(4) saturate(0)}25%,75%{filter:none}}
+.in{animation:sl .45s ease-out}@keyframes sl{from{transform:translateX(120px);opacity:0}}
+.shake{animation:sk .35s}@keyframes sk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 </style></head><body><main>
 <h1>⚔ Pocket Realm</h1>
 <div class="card" id="hud"></div>
+<div class="stage" id="stage"></div>
 <div class="card log" id="log"></div>
 <div class="grid" id="acts"></div>
 <p style="text-align:center"><small><a href="#" id="exp" style="color:inherit">Save code</a> · <a href="#" id="imp" style="color:inherit">Load code</a> · <a href="#" id="reset" style="color:inherit">New game</a></small></p>
@@ -66,6 +72,33 @@ smith:["Brann squints at your rusty sword. “That’s not a weapon, that’s a 
 store:["Marta smiles. “First day? Potions are 15 gold. Don’t be proud, drink one.”","“You smell of wolf,” Marta laughs. “Bring me any trinkets you find. I pay 10 gold each.”","“The miners are back in the shop,” says Marta. “Bombs are selling out.”","“The sky’s clearing,” says Marta. “Folks are painting their doors again.”","“Thanks to you we’re open late tonight,” Marta beams."],
 stranger:["","A hooded stranger turns your ember-stone in his fingers. “This was made to hold a fire. Something stole the fire. Follow the heat.”","“The Mine Wraith was afraid,” the stranger murmurs. “Something is driving creatures toward the Keep.”","The stranger lowers his hood. His eyes are frost-white. “The Ash Lord told the truth. Go north, hero. I cannot follow.”","The stranger’s seat is empty. Frost has melted around it, and a small ember glows on the table."]};
 const $=id=>document.getElementById(id);
+let FX=null;
+const SH={sl:"..../..00/.011/0111/0141/0111/0122/0000",be:"0..0/0110/0111/0141/0111/0233/.011/..00",ba:"0..0/0011/0111/0141/0111/0022/.0../....",hu:"..00/.011/.041/.011/0222/0232/.022/.0.0",go:"..00/.011/.041/0111/0222/0212/0222/00.0",gh:"..00/.011/0111/0141/0111/0112/0.0./...0",im:"0.../00../.011/0141/0111/0233/.011/.0.0"};
+const SP={Hero:["#2b2118 #f2c9a0 #3b7ea1 #facc15 #ffffff",SH.hu],
+Slime:["#14532d #4ade80 #22a55a #bbf7d0 #ffffff",SH.sl],
+"Wild Wolf":["#26262e #9097a6 #5f6577 #ffffff #ffd23f",SH.be],
+Bandit:["#2b1a10 #d9a273 #7a4a2a #b5452a #ffffff",SH.hu],
+"Wolf King":["#14141a #5a5f70 #33364a #ffd23f #ff4040",SH.be],
+"Cave Bat":["#24103a #8b5cf6 #5b34b0 #f0abfc #ffd23f",SH.ba],
+"Goblin Miner":["#1c3a14 #7cc542 #4a8a2a #facc15 #ffffff",SH.hu],
+"Rock Golem":["#2e2822 #a8998a #6e6256 #84cc16 #ffd23f",SH.go],
+"Mine Wraith":["#0d3b3f #5eead4 #2aa6a0 #ccfbf1 #ffffff",SH.gh],
+Skeleton:["#2a2a2a #f1ede0 #b8b2a0 #8b5cf6 #ef4444",SH.hu],
+"Fire Imp":["#450a0a #ef4444 #b91c1c #fde047 #ffffff",SH.im],
+"Dark Knight":["#0b0b10 #6b7280 #374151 #ef4444 #ef4444",SH.hu],
+"Ash Lord":["#1a0a05 #9a3412 #431407 #fb923c #fde047",SH.im],
+"Ice Wraith":["#1e3a5f #bae6fd #7dd3fc #ffffff #1d4ed8",SH.gh],
+Yeti:["#1e3a5f #f1f5f9 #a5b4c8 #7dd3fc #1d4ed8",SH.be],
+"Frost Archer":["#102a43 #fcd9b6 #2563eb #93c5fd #ffffff",SH.hu],
+"Frost Wyrm":["#082f49 #22d3ee #0e7490 #f8fafc #facc15",SH.be]};
+const ZB=["linear-gradient(#9ad47a,#5b8f3a)","linear-gradient(#8a7560,#3a2f26)","linear-gradient(#8a4332,#2a1512)","linear-gradient(#bfe3f7,#e8f4fb)"],VB="linear-gradient(#f6c177,#b9824a)";
+function spr(n,px,cls){const d=SP[n]||SP.Slime,pal=d[0].split(" "),c=document.createElement("canvas");c.width=c.height=8;c.style.width=c.style.height=px+"px";c.className=cls||"";const x=c.getContext("2d");
+ d[1].split("/").forEach((r,y)=>[...r].forEach((ch,i)=>{if(ch==".")return;x.fillStyle=pal[+ch];x.fillRect(i,y,1,1);x.fillRect(7-i,y,1,1)}));return c}
+function stage(){const st=$("stage"),town=["village","tavern","store","smith"].includes(S.view);
+ st.style.background=town?VB:ZB[S.zone];st.className="stage"+(FX=="hero"?" shake":"");st.innerHTML="";
+ st.appendChild(spr("Hero",64,FX=="hero"?"hit":""));
+ if(S.view=="fight"&&S.foe)st.appendChild(spr(S.foe.n,S.foe.boss?136:104,FX=="in"?"in":FX=="foe"?"hit":""));
+ FX=null}
 const fresh=()=>({lvl:1,xp:0,hp:30,mhp:30,gold:25,w:0,a:0,pot:1,bomb:0,trink:0,scene:null,boss:0,steps:0,zone:0,view:"village",foe:null,def:false,log:["Welcome to Hearthmoor. A sword, a potion, and a bit of gold. Time to be a hero."]});
 let S;try{S=JSON.parse(localStorage.getItem("pocketrealm")||"null")}catch(e){}
 S=S&&S.mhp?Object.assign(fresh(),S,{view:(S.view==="fight"||S.view==="scene")?"village":S.view,foe:null,scene:null}):fresh();
@@ -76,20 +109,20 @@ const go=v=>{S.view=v;draw()};
 function gain(xp,g){S.gold+=g;S.xp+=xp;let m=`+${xp} XP, +${g} gold.`;
  while(S.xp>=need()){S.xp-=need();S.lvl++;S.mhp+=8;S.hp=S.mhp;m+=` ✨ Level ${S.lvl}! Fully healed.`}say(m)}
 function explore(){const z=Z[S.zone],r=Math.random();S.steps++;
- if(r<.55){const e=z.e[rnd(0,z.e.length-1)];S.foe={n:e[0],hp:e[1],mhp:e[1],a:e[2],xp:e[3],g:e[4],boss:0};S.def=false;say(`A ${e[0]} blocks your path!`);S.view="fight"}
+ if(r<.55){const e=z.e[rnd(0,z.e.length-1)];S.foe={n:e[0],hp:e[1],mhp:e[1],a:e[2],xp:e[3],g:e[4],boss:0};S.def=S.crit=false;FX="in";say(`A wild ${e[0]} appears!`);S.view="fight"}
  else if(r<.8){const g=rnd(5,12)*(S.zone+1);S.gold+=g;say(`You find a chest with ${g} gold!`);if(Math.random()<.3){S.pot++;say("Inside there’s also a potion! 🧪")}}
  else say(["Wind rustles through the trees. Nothing here.","You find old footprints, and follow them for a while.","A quiet clearing. You catch your breath.","Strange carvings on a rock. Nobody knows what they mean."][rnd(0,3)]);
  draw()}
-function boss(){const b=Z[S.zone].b;S.foe={n:b[0],hp:b[1],mhp:b[1],a:b[2],xp:b[3],g:b[4],boss:1};S.def=false;say(`⚠ ${b[0]} appears!`);go("fight")}
-function foeTurn(){const f=S.foe;let d=Math.max(1,f.a+rnd(-1,2)-df());if(S.def)d=Math.ceil(d/2);S.hp-=d;S.def=false;say(`${f.n} hits you for ${d}.`);
+function boss(){const b=Z[S.zone].b;S.foe={n:b[0],hp:b[1],mhp:b[1],a:b[2],xp:b[3],g:b[4],boss:1};S.def=S.crit=false;FX="in";say(`⚠ ${b[0]} appears!`);go("fight")}
+function foeTurn(){const f=S.foe;let d=Math.max(1,f.a+rnd(-1,2)-df());if(S.def)d=Math.ceil(d/2);S.hp-=d;const g=S.def;S.def=false;FX="hero";say(`${f.n} hits you for ${d}.`);if(g&&S.hp>0){const c=Math.ceil(atk()*.6);f.hp-=c;S.crit=true;say(`🛡 Counter! You hit back for ${c}. Next attack is a power strike.`);if(f.hp<=0){win();return}}
  if(S.hp<=0){const l=Math.floor(S.gold/3);S.gold-=l;S.hp=Math.ceil(S.mhp/2);S.foe=null;say(`You black out… and wake in the tavern. Lost ${l} gold.`);if(S.gold<15&&!S.pot){S.pot=1;say("Marta tucks a potion into your pack. “On the house, hero.”")}S.view="village"}}
 function win(){const f=S.foe;say(`${f.n} is defeated!`);gain(f.xp||50,f.g);
  if(f.boss){if(S.boss<=S.zone){S.scene=SC[S.zone];if(S.zone<3)say(`The way to ${Z[S.zone+1].n} is open.`)}S.boss=Math.max(S.boss,S.zone+1);S.steps=0}
  else{if(Math.random()<.2){S.pot++;say("It dropped a potion! 🧪")}if(Math.random()<.4){S.trink++;say("You pick up a monster trinket. 🦴")}}
  S.foe=null;S.view=S.scene?"scene":"zone"}
 function act(k){const f=S.foe;
- if(k=="atk"){const d=Math.max(1,atk()+rnd(-1,3));f.hp-=d;say(`You hit ${f.n} for ${d}.`);if(f.hp<=0)return win2()}
- if(k=="def"){S.def=true;say("You brace for impact.")}
+ if(k=="atk"){let d=Math.max(1,atk()+rnd(-1,3)),p=S.crit;if(p){d=Math.ceil(d*1.5);S.crit=false}f.hp-=d;FX="foe";say(`${p?"💥 Power strike! ":""}You hit ${f.n} for ${d}.`);if(f.hp<=0)return win2()}
+ if(k=="def"){S.def=true;say("You raise your guard: half damage, plus a counter-strike!")}
  if(k=="pot"){if(!S.pot)return;S.pot--;const h=Math.min(35,S.mhp-S.hp);S.hp+=h;say(`You drink a potion: +${h} HP.`)}
  if(k=="bomb"){if(!S.bomb)return;S.bomb--;const d=25+S.lvl*2;f.hp-=d;say(`💣 Bomb! ${d} damage.`);if(f.hp<=0)return win2()}
  if(k=="run"){if(f.boss){say("You can’t flee from a boss!")}else if(Math.random()<.6){say("You escape!");S.foe=null;return go("zone")}else say("You couldn’t get away!")}
@@ -108,9 +141,9 @@ function draw(){
  <div class="bar"><i style="width:${Math.max(0,S.hp/S.mhp*100)}%"></i></div><div class="lbl"><span>HP ${Math.max(0,S.hp)}/${S.mhp}</span><span>XP ${S.xp}/${need()}</span></div>
  <div class="bar x"><i style="width:${S.xp/need()*100}%"></i></div>
  <div class="stats"><span>⚔ ${atk()} (${W[S.w][0]})</span><span>🛡 ${df()} (${A[S.a][0]})</span><span>🧪 ${S.pot}</span><span>💣 ${S.bomb}</span></div>`;
- let h="",v=S.view;
- if(v=="fight"){const f=S.foe;$("log").innerHTML=`<div class="foe"><b>${f.boss?"👑 ":""}${f.n}</b><div class="bar"><i style="width:${f.hp/f.mhp*100}%"></i></div><small>${Math.max(0,f.hp)}/${f.mhp} HP</small></div><hr style="border:0;border-top:1px solid var(--line)">`+S.log.slice(-3).map(x=>`<p>${x}</p>`).join("");
-  h=b("⚔ Attack","act('atk')","p")+b("🛡 Defend","act('def')")+b(`🧪 Potion (${S.pot})`,"act('pot')","",!S.pot||S.hp>=S.mhp)+b(`💣 Bomb (${S.bomb})`,"act('bomb')","",!S.bomb)+b("🏃 Flee","act('run')","full",S.foe.boss);
+ stage();let h="",v=S.view;
+ if(v=="fight"){const f=S.foe;$("log").innerHTML=`<div class="foe"><b>${f.boss?"👑 ":""}${f.n}</b><div class="bar"><i style="width:${f.hp/f.mhp*100}%"></i></div><small>${Math.max(0,f.hp)}/${f.mhp} HP</small>${S.crit?'<br><b style="font-size:14px">⚡ Power strike ready!</b>':""}</div><hr style="border:0;border-top:1px solid var(--line)">`+S.log.slice(-3).map(x=>`<p>${x}</p>`).join("");
+  h=b("⚔ Attack","act('atk')","p")+b("🛡 Guard<br><small>½ dmg + counter</small>","act('def')")+b(`🧪 Potion (${S.pot})`,"act('pot')","",!S.pot||S.hp>=S.mhp)+b(`💣 Bomb (${S.bomb})`,"act('bomb')","",!S.bomb)+b("🏃 Flee","act('run')","full",S.foe.boss);
   $("acts").innerHTML=h;save();return}
  $("log").innerHTML=S.log.map(x=>`<p>${x}</p>`).join("");
  if(v=="scene"){$("log").innerHTML=`<p style="font-style:italic;font-weight:normal">${S.scene}</p>`;h=b("Continue ▶","S.scene=null;go('zone')","p full")}
