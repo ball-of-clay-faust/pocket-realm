@@ -73,7 +73,7 @@ store:["Marta smiles. “First day? Potions are 15 gold. Don’t be proud, drink
 stranger:["","A hooded stranger turns your ember-stone in his fingers. “This was made to hold a fire. Something stole the fire. Follow the heat.”","“The Mine Wraith was afraid,” the stranger murmurs. “Something is driving creatures toward the Keep.”","The stranger lowers his hood. His eyes are frost-white. “The Ash Lord told the truth. Go north, hero. I cannot follow.”","The stranger’s seat is empty. Frost has melted around it, and a small ember glows on the table."]};
 const $=id=>document.getElementById(id);
 let FX=null,SK=false;
-const SKL={fire:2,heal:4,bash:6},SKC={fire:4,heal:5,bash:6},SKN={fire:"🔥 Fireball",heal:"💚 Mend",bash:"🛡 Shield Bash"},SKD={fire:"big fire damage",heal:"restore 40% HP",bash:"hit + stun"};
+const SKL={fire:2,heal:4,bash:6},SKC={fire:4,heal:5,bash:6},SKN={fire:"🔥 Fireball",heal:"💚 Mend",bash:"🛡 Shield Bash"},SKD={fire:"hit + burn 3 turns",heal:"restore 40% HP",bash:"hit + stun"};
 const MM=()=>4+S.lvl*2;
 const SH={sl:"..../..00/.011/0111/0141/0111/0122/0000",be:"0..0/0110/0111/0141/0111/0233/.011/..00",ba:"0..0/0011/0111/0141/0111/0022/.0../....",hu:"..00/.011/.041/.011/0222/0232/.022/.0.0",go:"..00/.011/.041/0111/0222/0212/0222/00.0",gh:"..00/.011/0111/0141/0111/0112/0.0./...0",im:"0.../00../.011/0141/0111/0233/.011/.0.0"};
 const SP={Hero:["#2b2118 #f2c9a0 #3b7ea1 #facc15 #ffffff",SH.hu],
@@ -125,7 +125,7 @@ function win(){const f=S.foe;say(`${f.n} is defeated!`);gain(f.xp||50,f.g);
 function act(k){const f=S.foe;
  if(k=="menu"){SK=true;return draw()}if(k=="back"){SK=false;return draw()}
  if(k=="fire"||k=="heal"||k=="bash"){if(S.mp<SKC[k]||S.lvl<SKL[k])return;S.mp-=SKC[k];SK=false;
-  if(k=="fire"){const d=Math.ceil(atk()*1.4)+S.lvl*2+rnd(0,3);f.hp-=d;FX="foe";say(`🔥 Fireball scorches ${f.n} for ${d}!`);if(f.hp<=0)return win2()}
+  if(k=="fire"){const d=Math.ceil(atk()*.8)+rnd(0,2);f.hp-=d;f.burn=3;f.bd=Math.ceil(atk()*.3);FX="foe";say(`🔥 Fireball hits ${f.n} for ${d} and sets it ablaze!`);if(f.hp<=0)return win2()}
   if(k=="heal"){const h=Math.min(Math.ceil(S.mhp*.4),S.mhp-S.hp);S.hp+=h;say(`💚 Mend restores ${h} HP.`)}
   if(k=="bash"){const d=Math.ceil(atk()*.9)+rnd(0,2);f.hp-=d;FX="foe";say(`🛡 Shield Bash hits for ${d}. ${f.n} is stunned!`);if(f.hp<=0)return win2();S.stun=true}}
  if(k=="atk"){let d=Math.max(1,atk()+rnd(-1,3)),p=S.crit;if(p){d=Math.ceil(d*1.5);S.crit=false}f.hp-=d;FX="foe";say(`${p?"💥 Power strike! ":""}You hit ${f.n} for ${d}.`);if(f.hp<=0)return win2()}
@@ -133,7 +133,7 @@ function act(k){const f=S.foe;
  if(k=="pot"){if(!S.pot)return;S.pot--;const h=Math.min(35,S.mhp-S.hp);S.hp+=h;say(`You drink a potion: +${h} HP.`)}
  if(k=="bomb"){if(!S.bomb)return;S.bomb--;const d=25+S.lvl*2;f.hp-=d;say(`💣 Bomb! ${d} damage.`);if(f.hp<=0)return win2()}
  if(k=="run"){if(f.boss){say("You can’t flee from a boss!")}else if(Math.random()<.6){say("You escape!");S.foe=null;return go("zone")}else say("You couldn’t get away!")}
- S.mp=Math.min(MM(),S.mp+1);foeTurn();draw()}
+ S.mp=Math.min(MM(),S.mp+1);if(f.burn>0){f.burn--;f.hp-=f.bd;say(`🔥 ${f.n} burns for ${f.bd}.`);if(f.hp<=0)return win2()}foeTurn();draw()}
 const win2=()=>{win();draw()};
 const buy=(t,i)=>{if(t=="pot"){if(S.gold<15)return;S.gold-=15;S.pot++;say("Bought a potion.")}
  else if(t=="bomb"){if(S.gold<25)return;S.gold-=25;S.bomb++;say("Bought a bomb.")}
@@ -157,7 +157,7 @@ function draw(){
  <div class="bar x"><i style="width:${S.xp/need()*100}%"></i></div>
  <div class="stats"><span>⚔ ${atk()} (${W[S.w][0]})</span><span>🛡 ${df()} (${A[S.a][0]})</span><span>✨ ${S.mp}/${MM()}</span><span>🧪 ${S.pot}</span><span>💣 ${S.bomb}</span></div>${S.q?`<div class="lbl" style="margin-top:6px"><span>📜 ${qd(S.q)}</span><span>${S.q.t=="kill"?S.q.n:S.trink}/${S.q.g}</span></div>`:""}`;
  stage();let h="",v=S.view;
- if(v=="fight"){const f=S.foe;$("log").innerHTML=`<div class="foe"><b>${f.boss?"👑 ":""}${f.n}</b><div class="bar"><i style="width:${f.hp/f.mhp*100}%"></i></div><small>${Math.max(0,f.hp)}/${f.mhp} HP</small>${S.crit?'<br><b style="font-size:14px">⚡ Power strike ready!</b>':""}</div><hr style="border:0;border-top:1px solid var(--line)">`+S.log.slice(-3).map(x=>`<p>${x}</p>`).join("");
+ if(v=="fight"){const f=S.foe;$("log").innerHTML=`<div class="foe"><b>${f.boss?"👑 ":""}${f.n}</b><div class="bar"><i style="width:${f.hp/f.mhp*100}%"></i></div><small>${Math.max(0,f.hp)}/${f.mhp} HP</small>${f.burn>0?" 🔥":""}${S.crit?'<br><b style="font-size:14px">⚡ Power strike ready!</b>':""}</div><hr style="border:0;border-top:1px solid var(--line)">`+S.log.slice(-3).map(x=>`<p>${x}</p>`).join("");
   h=b("⚔ Attack","act('atk')","p")+b("🛡 Guard<br><small>½ dmg + counter</small>","act('def')")+b(`🧪 Potion (${S.pot})`,"act('pot')","",!S.pot||S.hp>=S.mhp)+b(`💣 Bomb (${S.bomb})`,"act('bomb')","",!S.bomb)+b("🏃 Flee","act('run')","",S.foe.boss)+b("✨ Skills","act('menu')","",S.lvl<2);
   if(SK)h=Object.keys(SKL).map(k=>b(`${SKN[k]}<br><small>${SKC[k]} MP · ${SKD[k]}${S.lvl<SKL[k]?" · Lv"+SKL[k]:""}</small>`,`act('${k}')`,"",S.lvl<SKL[k]||S.mp<SKC[k]||(k=="heal"&&S.hp>=S.mhp))).join("")+b("◀ Back","act('back')","full");
   $("acts").innerHTML=h;save();return}
