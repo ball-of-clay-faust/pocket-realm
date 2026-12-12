@@ -72,7 +72,9 @@ smith:["Brann squints at your rusty sword. “That’s not a weapon, that’s a 
 store:["Marta smiles. “First day? Potions are 15 gold. Don’t be proud, drink one.”","“You smell of wolf,” Marta laughs. “Bring me any trinkets you find. I pay 10 gold each.”","“The miners are back in the shop,” says Marta. “Bombs are selling out.”","“The sky’s clearing,” says Marta. “Folks are painting their doors again.”","“Thanks to you we’re open late tonight,” Marta beams."],
 stranger:["","A hooded stranger turns your ember-stone in his fingers. “This was made to hold a fire. Something stole the fire. Follow the heat.”","“The Mine Wraith was afraid,” the stranger murmurs. “Something is driving creatures toward the Keep.”","The stranger lowers his hood. His eyes are frost-white. “The Ash Lord told the truth. Go north, hero. I cannot follow.”","The stranger’s seat is empty. Frost has melted around it, and a small ember glows on the table."]};
 const $=id=>document.getElementById(id);
-let FX=null;
+let FX=null,SK=false;
+const SKL={fire:2,heal:4,bash:6},SKC={fire:4,heal:5,bash:6},SKN={fire:"🔥 Fireball",heal:"💚 Mend",bash:"🛡 Shield Bash"},SKD={fire:"big fire damage",heal:"restore 40% HP",bash:"hit + stun"};
+const MM=()=>4+S.lvl*2;
 const SH={sl:"..../..00/.011/0111/0141/0111/0122/0000",be:"0..0/0110/0111/0141/0111/0233/.011/..00",ba:"0..0/0011/0111/0141/0111/0022/.0../....",hu:"..00/.011/.041/.011/0222/0232/.022/.0.0",go:"..00/.011/.041/0111/0222/0212/0222/00.0",gh:"..00/.011/0111/0141/0111/0112/0.0./...0",im:"0.../00../.011/0141/0111/0233/.011/.0.0"};
 const SP={Hero:["#2b2118 #f2c9a0 #3b7ea1 #facc15 #ffffff",SH.hu],
 Slime:["#14532d #4ade80 #22a55a #bbf7d0 #ffffff",SH.sl],
@@ -94,12 +96,12 @@ Yeti:["#1e3a5f #f1f5f9 #a5b4c8 #7dd3fc #1d4ed8",SH.be],
 const ZB=["linear-gradient(#9ad47a,#5b8f3a)","linear-gradient(#8a7560,#3a2f26)","linear-gradient(#8a4332,#2a1512)","linear-gradient(#bfe3f7,#e8f4fb)"],VB="linear-gradient(#f6c177,#b9824a)";
 function spr(n,px,cls){const d=SP[n]||SP.Slime,pal=d[0].split(" "),c=document.createElement("canvas");c.width=c.height=8;c.style.width=c.style.height=px+"px";c.className=cls||"";const x=c.getContext("2d");
  d[1].split("/").forEach((r,y)=>[...r].forEach((ch,i)=>{if(ch==".")return;x.fillStyle=pal[+ch];x.fillRect(i,y,1,1);x.fillRect(7-i,y,1,1)}));return c}
-function stage(){const st=$("stage"),town=["village","tavern","store","smith"].includes(S.view);
+function stage(){const st=$("stage"),town=["village","tavern","store","smith","board"].includes(S.view);
  st.style.background=town?VB:ZB[S.zone];st.className="stage"+(FX=="hero"?" shake":"");st.innerHTML="";
  st.appendChild(spr("Hero",64,FX=="hero"?"hit":""));
  if(S.view=="fight"&&S.foe)st.appendChild(spr(S.foe.n,S.foe.boss?136:104,FX=="in"?"in":FX=="foe"?"hit":""));
  FX=null}
-const fresh=()=>({lvl:1,xp:0,hp:30,mhp:30,gold:25,w:0,a:0,pot:1,bomb:0,trink:0,scene:null,boss:0,steps:0,zone:0,view:"village",foe:null,def:false,log:["Welcome to Hearthmoor. A sword, a potion, and a bit of gold. Time to be a hero."]});
+const fresh=()=>({lvl:1,xp:0,hp:30,mhp:30,gold:25,w:0,a:0,pot:1,bomb:0,trink:0,mp:6,q:null,board:null,qd:0,scene:null,boss:0,steps:0,zone:0,view:"village",foe:null,def:false,log:["Welcome to Hearthmoor. A sword, a potion, and a bit of gold. Time to be a hero."]});
 let S;try{S=JSON.parse(localStorage.getItem("pocketrealm")||"null")}catch(e){}
 S=S&&S.mhp?Object.assign(fresh(),S,{view:(S.view==="fight"||S.view==="scene")?"village":S.view,foe:null,scene:null}):fresh();
 const atk=()=>3+S.lvl*2+W[S.w][1], df=()=>1+S.lvl+A[S.a][1], need=()=>15+S.lvl*S.lvl*10;
@@ -107,31 +109,44 @@ const say=t=>{S.log.push(t);if(S.log.length>5)S.log.shift()};
 const save=()=>{try{localStorage.setItem("pocketrealm",JSON.stringify(S))}catch(e){}};
 const go=v=>{S.view=v;draw()};
 function gain(xp,g){S.gold+=g;S.xp+=xp;let m=`+${xp} XP, +${g} gold.`;
- while(S.xp>=need()){S.xp-=need();S.lvl++;S.mhp+=8;S.hp=S.mhp;m+=` ✨ Level ${S.lvl}! Fully healed.`}say(m)}
+ while(S.xp>=need()){S.xp-=need();S.lvl++;S.mhp+=8;S.hp=S.mhp;S.mp=MM();for(const k in SKL)if(SKL[k]==S.lvl)m+=` 🔥 Learned ${SKN[k]}!`;m+=` ✨ Level ${S.lvl}! Fully healed.`}say(m)}
 function explore(){const z=Z[S.zone],r=Math.random();S.steps++;
- if(r<.55){const e=z.e[rnd(0,z.e.length-1)];S.foe={n:e[0],hp:e[1],mhp:e[1],a:e[2],xp:e[3],g:e[4],boss:0};S.def=S.crit=false;FX="in";say(`A wild ${e[0]} appears!`);S.view="fight"}
+ if(r<.55){const e=z.e[rnd(0,z.e.length-1)];S.foe={n:e[0],hp:e[1],mhp:e[1],a:e[2],xp:e[3],g:e[4],boss:0};S.def=S.crit=S.stun=false;SK=false;FX="in";say(`A wild ${e[0]} appears!`);S.view="fight"}
  else if(r<.8){const g=rnd(5,12)*(S.zone+1);S.gold+=g;say(`You find a chest with ${g} gold!`);if(Math.random()<.3){S.pot++;say("Inside there’s also a potion! 🧪")}}
  else say(["Wind rustles through the trees. Nothing here.","You find old footprints, and follow them for a while.","A quiet clearing. You catch your breath.","Strange carvings on a rock. Nobody knows what they mean."][rnd(0,3)]);
  draw()}
-function boss(){const b=Z[S.zone].b;S.foe={n:b[0],hp:b[1],mhp:b[1],a:b[2],xp:b[3],g:b[4],boss:1};S.def=S.crit=false;FX="in";say(`⚠ ${b[0]} appears!`);go("fight")}
-function foeTurn(){const f=S.foe;let d=Math.max(1,f.a+rnd(-1,2)-df());if(S.def)d=Math.ceil(d/2);S.hp-=d;const g=S.def;S.def=false;FX="hero";say(`${f.n} hits you for ${d}.`);if(g&&S.hp>0){const c=Math.ceil(atk()*.6);f.hp-=c;S.crit=true;say(`🛡 Counter! You hit back for ${c}. Next attack is a power strike.`);if(f.hp<=0){win();return}}
+function boss(){const b=Z[S.zone].b;S.foe={n:b[0],hp:b[1],mhp:b[1],a:b[2],xp:b[3],g:b[4],boss:1};S.def=S.crit=S.stun=false;SK=false;FX="in";say(`⚠ ${b[0]} appears!`);go("fight")}
+function foeTurn(){const f=S.foe;if(S.stun){S.stun=false;say(`${f.n} is stunned and loses its turn!`);return}let d=Math.max(1,f.a+rnd(-1,2)-df());if(S.def)d=Math.ceil(d/2);S.hp-=d;const g=S.def;S.def=false;FX="hero";say(`${f.n} hits you for ${d}.`);if(g&&S.hp>0){const c=Math.ceil(atk()*.6);f.hp-=c;S.crit=true;say(`🛡 Counter! You hit back for ${c}. Next attack is a power strike.`);if(f.hp<=0){win();return}}
  if(S.hp<=0){const l=Math.floor(S.gold/3);S.gold-=l;S.hp=Math.ceil(S.mhp/2);S.foe=null;say(`You black out… and wake in the tavern. Lost ${l} gold.`);if(S.gold<15&&!S.pot){S.pot=1;say("Marta tucks a potion into your pack. “On the house, hero.”")}S.view="village"}}
 function win(){const f=S.foe;say(`${f.n} is defeated!`);gain(f.xp||50,f.g);
  if(f.boss){if(S.boss<=S.zone){S.scene=SC[S.zone];if(S.zone<3)say(`The way to ${Z[S.zone+1].n} is open.`)}S.boss=Math.max(S.boss,S.zone+1);S.steps=0}
- else{if(Math.random()<.2){S.pot++;say("It dropped a potion! 🧪")}if(Math.random()<.4){S.trink++;say("You pick up a monster trinket. 🦴")}}
+ else{if(Math.random()<.2){S.pot++;say("It dropped a potion! 🧪")}if(Math.random()<.4){S.trink++;say("You pick up a monster trinket. 🦴")}const q=S.q;if(q&&q.t=="kill"&&q.m==f.n&&q.n<q.g){q.n++;say(q.n>=q.g?"📜 Quest objective complete! Report to the tavern board.":`📜 Quest: ${q.n}/${q.g} ${f.n}s`)}}
  S.foe=null;S.view=S.scene?"scene":"zone"}
 function act(k){const f=S.foe;
+ if(k=="menu"){SK=true;return draw()}if(k=="back"){SK=false;return draw()}
+ if(k=="fire"||k=="heal"||k=="bash"){if(S.mp<SKC[k]||S.lvl<SKL[k])return;S.mp-=SKC[k];SK=false;
+  if(k=="fire"){const d=Math.ceil(atk()*1.4)+S.lvl*2+rnd(0,3);f.hp-=d;FX="foe";say(`🔥 Fireball scorches ${f.n} for ${d}!`);if(f.hp<=0)return win2()}
+  if(k=="heal"){const h=Math.min(Math.ceil(S.mhp*.4),S.mhp-S.hp);S.hp+=h;say(`💚 Mend restores ${h} HP.`)}
+  if(k=="bash"){const d=Math.ceil(atk()*.9)+rnd(0,2);f.hp-=d;FX="foe";say(`🛡 Shield Bash hits for ${d}. ${f.n} is stunned!`);if(f.hp<=0)return win2();S.stun=true}}
  if(k=="atk"){let d=Math.max(1,atk()+rnd(-1,3)),p=S.crit;if(p){d=Math.ceil(d*1.5);S.crit=false}f.hp-=d;FX="foe";say(`${p?"💥 Power strike! ":""}You hit ${f.n} for ${d}.`);if(f.hp<=0)return win2()}
  if(k=="def"){S.def=true;say("You raise your guard: half damage, plus a counter-strike!")}
  if(k=="pot"){if(!S.pot)return;S.pot--;const h=Math.min(35,S.mhp-S.hp);S.hp+=h;say(`You drink a potion: +${h} HP.`)}
  if(k=="bomb"){if(!S.bomb)return;S.bomb--;const d=25+S.lvl*2;f.hp-=d;say(`💣 Bomb! ${d} damage.`);if(f.hp<=0)return win2()}
  if(k=="run"){if(f.boss){say("You can’t flee from a boss!")}else if(Math.random()<.6){say("You escape!");S.foe=null;return go("zone")}else say("You couldn’t get away!")}
- foeTurn();draw()}
+ S.mp=Math.min(MM(),S.mp+1);foeTurn();draw()}
 const win2=()=>{win();draw()};
 const buy=(t,i)=>{if(t=="pot"){if(S.gold<15)return;S.gold-=15;S.pot++;say("Bought a potion.")}
  else if(t=="bomb"){if(S.gold<25)return;S.gold-=25;S.bomb++;say("Bought a bomb.")}
  else{const L=t=="w"?W:A,it=L[i];if(S.gold<it[2])return;S.gold-=it[2];S[t]=i;say(`Bought ${it[0]}!`)}draw()};
-const rest=()=>{if(S.gold<10)return say("“No coin, no bed,” says the barkeep.")||draw();S.gold-=10;S.hp=S.mhp;say("You sleep soundly. Fully rested. 💤");draw()};
+const rest=()=>{if(S.gold<10)return say("“No coin, no bed,” says the barkeep.")||draw();S.gold-=10;S.hp=S.mhp;S.mp=MM();say("You sleep soundly. Fully rested. 💤");draw()};
+const qd=q=>q.t=="kill"?`Slay ${q.g} ${q.m}s`:`Deliver ${q.g} trinkets`;
+const qok=q=>q.t=="kill"?q.n>=q.g:S.trink>=q.g;
+function genQ(){const z=rnd(0,Math.min(S.boss,3)),g=rnd(3,5);
+ if(Math.random()<.6){const e=Z[z].e[rnd(0,2)];return{t:"kill",m:e[0],g,n:0,gold:g*(e[4]+6),xp:g*Math.ceil(e[3]/2)}}
+ return{t:"trink",g:g+1,n:0,gold:(g+1)*(9+z*6),xp:(g+1)*(4+z*5)}}
+const qtake=i=>{if(S.q)return;S.q=S.board[i];S.board.splice(i,1);if(!S.board.length)S.board=null;say(`📜 Quest accepted: ${qd(S.q)}.`);draw()};
+const qturn=()=>{const q=S.q;if(!q||!qok(q))return;if(q.t=="trink")S.trink-=q.g;S.q=null;S.board=null;S.qd=(S.qd||0)+1;S.pot++;say(`📜 Quest complete! +${q.gold} gold, +1 potion.`);gain(q.xp,q.gold);draw()};
+const qdrop=()=>{S.q=null;say("You tear the notice in half.");draw()};
 const rumor=()=>{say(RUM[S.boss]);draw()};
 const chat=w=>{say(CH[w][S.boss]||CH[w][0]);draw()};
 const sell=()=>{if(!S.trink)return;const g=S.trink*10;say(`Sold ${S.trink} trinkets for ${g} gold. 🪙`);S.gold+=g;S.trink=0;draw()};
@@ -140,18 +155,24 @@ function draw(){
  $("hud").innerHTML=`<div class="lbl"><span>Lv ${S.lvl} Hero</span><span>🪙 ${S.gold}</span></div>
  <div class="bar"><i style="width:${Math.max(0,S.hp/S.mhp*100)}%"></i></div><div class="lbl"><span>HP ${Math.max(0,S.hp)}/${S.mhp}</span><span>XP ${S.xp}/${need()}</span></div>
  <div class="bar x"><i style="width:${S.xp/need()*100}%"></i></div>
- <div class="stats"><span>⚔ ${atk()} (${W[S.w][0]})</span><span>🛡 ${df()} (${A[S.a][0]})</span><span>🧪 ${S.pot}</span><span>💣 ${S.bomb}</span></div>`;
+ <div class="stats"><span>⚔ ${atk()} (${W[S.w][0]})</span><span>🛡 ${df()} (${A[S.a][0]})</span><span>✨ ${S.mp}/${MM()}</span><span>🧪 ${S.pot}</span><span>💣 ${S.bomb}</span></div>${S.q?`<div class="lbl" style="margin-top:6px"><span>📜 ${qd(S.q)}</span><span>${S.q.t=="kill"?S.q.n:S.trink}/${S.q.g}</span></div>`:""}`;
  stage();let h="",v=S.view;
  if(v=="fight"){const f=S.foe;$("log").innerHTML=`<div class="foe"><b>${f.boss?"👑 ":""}${f.n}</b><div class="bar"><i style="width:${f.hp/f.mhp*100}%"></i></div><small>${Math.max(0,f.hp)}/${f.mhp} HP</small>${S.crit?'<br><b style="font-size:14px">⚡ Power strike ready!</b>':""}</div><hr style="border:0;border-top:1px solid var(--line)">`+S.log.slice(-3).map(x=>`<p>${x}</p>`).join("");
-  h=b("⚔ Attack","act('atk')","p")+b("🛡 Guard<br><small>½ dmg + counter</small>","act('def')")+b(`🧪 Potion (${S.pot})`,"act('pot')","",!S.pot||S.hp>=S.mhp)+b(`💣 Bomb (${S.bomb})`,"act('bomb')","",!S.bomb)+b("🏃 Flee","act('run')","full",S.foe.boss);
+  h=b("⚔ Attack","act('atk')","p")+b("🛡 Guard<br><small>½ dmg + counter</small>","act('def')")+b(`🧪 Potion (${S.pot})`,"act('pot')","",!S.pot||S.hp>=S.mhp)+b(`💣 Bomb (${S.bomb})`,"act('bomb')","",!S.bomb)+b("🏃 Flee","act('run')","",S.foe.boss)+b("✨ Skills","act('menu')","",S.lvl<2);
+  if(SK)h=Object.keys(SKL).map(k=>b(`${SKN[k]}<br><small>${SKC[k]} MP · ${SKD[k]}${S.lvl<SKL[k]?" · Lv"+SKL[k]:""}</small>`,`act('${k}')`,"",S.lvl<SKL[k]||S.mp<SKC[k]||(k=="heal"&&S.hp>=S.mhp))).join("")+b("◀ Back","act('back')","full");
   $("acts").innerHTML=h;save();return}
  $("log").innerHTML=S.log.map(x=>`<p>${x}</p>`).join("");
  if(v=="scene"){$("log").innerHTML=`<p style="font-style:italic;font-weight:normal">${S.scene}</p>`;h=b("Continue ▶","S.scene=null;go('zone')","p full")}
+ if(v=="board"){if(!S.board)S.board=[genQ(),genQ(),genQ()];const q=S.q;
+  h=`<div class="full card" style="margin:0"><b>📜 Quest Board</b><br><small>${q?`Active: ${qd(q)} (${q.t=="kill"?q.n:S.trink}/${q.g}) · ${q.gold}g, ${q.xp}xp, +1🧪`:"Pick a job. One at a time. Done so far: "+S.qd}</small></div>`;
+  if(q)h+=b("✅ Turn in","qturn()","p",!qok(q))+b("✖ Abandon","qdrop()");
+  else S.board.forEach((x,i)=>h+=b(`${qd(x)}<br><small>${x.gold}g · ${x.xp}xp · +1🧪</small>`,`qtake(${i})`,"full"));
+  h+=b("◀ Tavern","go('tavern')","full")}
  if(v=="village")h=`<div class="full card" style="margin:0"><b>Hearthmoor Village</b><br><small>Smoke curls from the chimneys. Where to?</small></div>`+b("🌲 Adventure","go('zone')","p")+b("🍺 Tavern","go('tavern')")+b("🧪 General Store","go('store')")+b("🔨 Blacksmith","go('smith')");
  if(v=="zone"){const z=Z[S.zone];h=`<div class="full card" style="margin:0"><b>${z.n}</b><br><small>Explored ${S.steps} steps${S.boss>S.zone?" · boss defeated":""}</small></div>`+b("🔍 Explore","explore()","p full")
   +b(`👑 Challenge ${z.b[0]}`,"boss()","full",S.steps<4||S.boss>S.zone)
   +(S.zone>0?b("◀ Prev zone","S.zone--;S.steps=0;draw()"):"")+(S.zone<3?b("Next zone ▶","S.zone++;S.steps=0;draw()","",S.boss<=S.zone):"")+b("🏠 Village","go('village')","full")}
- if(v=="tavern")h=b("🛏 Rest (10g)","rest()","p")+b("👂 Hear rumors","rumor()")+(S.boss>=1?b("🧙 The Stranger","chat('stranger')","full"):"")+b("🏠 Leave","go('village')","full");
+ if(v=="tavern")h=b("🛏 Rest (10g)","rest()","p")+b("👂 Hear rumors","rumor()")+(S.boss>=1?b("🧙 The Stranger","chat('stranger')","full"):"")+b("📜 Quest Board","go('board')","full")+b("🏠 Leave","go('village')","full");
  if(v=="store")h=b("🧪 Potion · 15g<br><small>heals 35</small>","buy('pot')")+b("💣 Bomb · 25g<br><small>big damage</small>","buy('bomb')")+b(`🦴 Sell trinkets (${S.trink})<br><small>10g each</small>`,"sell()","",!S.trink)+b("💬 Talk to Marta","chat('store')")+b("🏠 Leave","go('village')","full");
  if(v=="smith"){for(let i=1;i<W.length;i++){h+=b(`${W[i][0]}<br><small>+${W[i][1]} ⚔ · ${W[i][2]}g</small>`,`buy('w',${i})`,"",S.w>=i||S.gold<W[i][2])}
   for(let i=1;i<A.length;i++){h+=b(`${A[i][0]}<br><small>+${A[i][1]} 🛡 · ${A[i][2]}g</small>`,`buy('a',${i})`,"",S.a>=i||S.gold<A[i][2])}h+=b("💬 Talk to Brann","chat('smith')","full")+b("🏠 Leave","go('village')","full")}
