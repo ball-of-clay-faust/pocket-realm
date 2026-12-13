@@ -44,7 +44,7 @@ canvas{image-rendering:pixelated}
 <div class="stage" id="stage"></div>
 <div class="card log" id="log"></div>
 <div class="grid" id="acts"></div>
-<p style="text-align:center"><small><a href="#" id="exp" style="color:inherit">Save code</a> · <a href="#" id="imp" style="color:inherit">Load code</a> · <a href="#" id="reset" style="color:inherit">New game</a></small></p>
+<p style="text-align:center"><small><a href="#" id="snd" style="color:inherit">Sound</a> · <a href="#" id="exp" style="color:inherit">Save code</a> · <a href="#" id="imp" style="color:inherit">Load code</a> · <a href="#" id="reset" style="color:inherit">New game</a></small></p>
 <div class="card" id="codebox" style="display:none"><small id="codehelp"></small><textarea id="code" rows="4" style="width:100%;margin-top:6px;font:12px monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px"></textarea><button class="p" id="codego" style="width:100%;margin-top:6px">Load</button></div>
 </main>
 <script>
@@ -62,7 +62,7 @@ const RUM=[
 "“Beyond the mines lies the Ashen Keep,” says an old soldier. “The Ash Lord sleeps there. He’s why the sky turns red at dusk.”",
 "“The sky is clearing,” says the barkeep, “but the north wind smells of snow. They say it all began up in the Frostfang Peaks.”",
 "“You did it,” the whole tavern cheers. Hearthmoor is safe, hero. But the wilds still need a brave soul…"];
-const RL=[["Wolf-Tooth Charm",2,0,0],["Hunter’s Cloak",0,2,0],["Miner’s Lantern",0,0,3],["Wraith-Glass Pendant",3,0,0],["Ashen Gauntlet",0,3,0],["Emberheart Locket",2,2,0],["Frostbitten Amulet",0,4,2],["Wyrmscale Crown",4,2,0]];
+const RL=[["Wolf-Tooth Charm",2,0,0],["Hunter’s Cloak",0,2,0],["Miner’s Lantern",0,0,3],["Wraith-Glass Pendant",3,0,0],["Ashen Gauntlet",0,3,0],["Emberheart Locket",2,2,0],["Frostbitten Amulet",0,4,2],["Wyrmscale Crown",4,2,0],["Crown of Embers",5,5,3]];
 const rb=i=>S.rel.reduce((a,r)=>a+RL[r][i],0);
 const rd=r=>`${RL[r][0]} (${[RL[r][1]&&"+"+RL[r][1]+" ATK",RL[r][2]&&"+"+RL[r][2]+" DEF",RL[r][3]&&"+"+RL[r][3]+" MP"].filter(Boolean).join(", ")})`;
 const QS=[[
@@ -82,6 +82,22 @@ const RV=["","The barkeep slides you a mug. “The Wolf King’s head is on ever
 const vic=()=>S.boss>=1&&S.zone==S.boss-1;
 const pl=m=>m=="Wild Wolf"?"Wild Wolves":m+"s";
 let BZ=0;
+const ALL=[...Z.flatMap(z=>[...z.e.map(e=>({n:e[0],hp:e[1],a:e[2],zn:z.n})),{n:z.b[0],hp:z.b[1],a:z.b[2],zn:z.n,b:1}]),{n:"The Hollow King",hp:420,a:44,zn:"Hollow Throne",b:1,hid:1}];
+const sprURL=n=>spr(n,8).toDataURL();
+const HS="The Hollow King shatters like glass. The last ember flows into the relics on your belt, and they blaze into a single warm crown. 🔥 The old fire is whole again. Hearthmoor will never be cold.";
+const SFX={hit:[[300,.05],[180,.08]],hurt:[[150,.1,"sawtooth"],[90,.15,"sawtooth"]],in:[[400,.05],[500,.05],[650,.09]],lvl:[[523,.1],[659,.1],[784,.1],[1047,.22]],win:[[392,.09],[523,.09],[659,.14]],coin:[[988,.06],[1319,.12]],heal:[[500,.07],[700,.07],[900,.11]]};
+let AC=null;
+const sfx=n=>{if(S.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state=="suspended")AC.resume();let t=AC.currentTime;(SFX[n]||[]).forEach(([f,d,ty])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty||"square";o.frequency.value=f;g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);t+=d})}catch(e){}};
+const all8=()=>S.rel.filter(r=>r<8).length==8;
+function event(){const k=["merchant","shrine","chest"][rnd(0,2)];S.ev=k;S.view="event";say({merchant:"🛒 A wandering merchant waves you over. “Special prices, friend!”",shrine:"⛩ You find a mossy shrine humming with warmth.",chest:"🎁 A strange iron chest sits in the road, unlocked but humming."}[k])}
+function ev(a){const z=S.zone+1;
+ if(a=="pot"){if(S.gold<10)return;S.gold-=10;S.pot++;say("Bought a potion.");sfx("coin");return draw()}
+ if(a=="bomb"){if(S.gold<18)return;S.gold-=18;S.bomb++;say("Bought a bomb.");sfx("coin");return draw()}
+ if(a=="pray"){const r=Math.random();if(r<.6){S.hp=S.mhp;S.mp=MM();say("✨ The shrine bathes you in warmth. HP and MP restored!");sfx("heal")}else if(r<.85)say("Silence. The shrine accepts your prayer and gives nothing.");else{const l=Math.ceil(S.mhp*.15);S.hp=Math.max(1,S.hp-l);say(`The shrine bites back: -${l} HP.`)}}
+ else if(a=="open"){if(Math.random()<.65){const g=rnd(25,45)*z;S.gold+=g;say(`The chest holds ${g} gold! 🪙`);sfx("coin")}else{const l=Math.ceil(S.mhp*.12);S.hp=Math.max(1,S.hp-l);say(`It’s a trap! -${l} HP.`)}}
+ else say("You move on.");
+ S.view="zone";draw()}
+function hollow(){S.foe={n:"The Hollow King",hp:420,mhp:420,a:44,xp:900,g:1000,boss:1,hid:1};S.def=S.crit=S.stun=false;SK=false;FX="in";say("The throne room is silent… then the Hollow King rises.");S.view="fight";draw()}
 const SC=[
 "The Wolf King collapses and the howling falls silent. Around his neck hangs a cracked ember-stone, warm to the touch. You pocket it. Whatever made the wolves bold, it wasn’t hunger.",
 "The Mine Wraith dissolves into dust and pickaxes. Behind it the tunnel floor glows faintly red, and the ember-stone in your pack pulses in answer. The trail leads to the Ashen Keep.",
@@ -112,16 +128,19 @@ Skeleton:["#2a2a2a #f1ede0 #b8b2a0 #8b5cf6 #ef4444",SH.hu],
 "Ice Wraith":["#1e3a5f #bae6fd #7dd3fc #ffffff #1d4ed8",SH.gh],
 Yeti:["#1e3a5f #f1f5f9 #a5b4c8 #7dd3fc #1d4ed8",SH.be],
 "Frost Archer":["#102a43 #fcd9b6 #2563eb #93c5fd #ffffff",SH.hu],
-"Frost Wyrm":["#082f49 #22d3ee #0e7490 #f8fafc #facc15",SH.be]};
+"Frost Wyrm":["#082f49 #22d3ee #0e7490 #f8fafc #facc15",SH.be],
+"The Hollow King":["#05050f #4c1d95 #2e1065 #e879f9 #f0abfc",SH.im]};
 const ZB=["linear-gradient(#9ad47a,#5b8f3a)","linear-gradient(#8a7560,#3a2f26)","linear-gradient(#8a4332,#2a1512)","linear-gradient(#bfe3f7,#e8f4fb)"],VB="linear-gradient(#f6c177,#b9824a)";
 function spr(n,px,cls){const d=SP[n]||SP.Slime,pal=d[0].split(" "),c=document.createElement("canvas");c.width=c.height=8;c.style.width=c.style.height=px+"px";c.className=cls||"";const x=c.getContext("2d");
  d[1].split("/").forEach((r,y)=>[...r].forEach((ch,i)=>{if(ch==".")return;x.fillStyle=pal[+ch];x.fillRect(i,y,1,1);x.fillRect(7-i,y,1,1)}));return c}
-function stage(){const st=$("stage"),town=["village","tavern","store","smith","board"].includes(S.view);
+function stage(){if(S.view=="fight"&&S.foe&&S.sn[S.foe.n]==null)S.sn[S.foe.n]=0;
+ if(FX=="foe")sfx("hit");if(FX=="hero")sfx("hurt");if(FX=="in")sfx("in");
+ const st=$("stage"),town=["village","tavern","store","smith","board"].includes(S.view);
  st.style.background=town?VB:ZB[S.zone];st.className="stage"+(FX=="hero"?" shake":"");st.innerHTML="";
  st.appendChild(spr("Hero",64,FX=="hero"?"hit":""));
  if(S.view=="fight"&&S.foe)st.appendChild(spr(S.foe.n,S.foe.boss?136:104,FX=="in"?"in":FX=="foe"?"hit":""));
  FX=null}
-const fresh=()=>({lvl:1,xp:0,hp:30,mhp:30,gold:25,w:0,a:0,pot:1,bomb:0,trink:0,mp:6,q:null,qx:{},rq:{},rel:[],sb:null,scene:null,boss:0,steps:0,zone:0,view:"village",foe:null,def:false,log:["Welcome to Hearthmoor. A sword, a potion, and a bit of gold. Time to be a hero."]});
+const fresh=()=>({lvl:1,xp:0,hp:30,mhp:30,gold:25,w:0,a:0,pot:1,bomb:0,trink:0,sn:{},hd:0,mute:false,ev:null,mp:6,q:null,qx:{},rq:{},rel:[],sb:null,scene:null,boss:0,steps:0,zone:0,view:"village",foe:null,def:false,log:["Welcome to Hearthmoor. A sword, a potion, and a bit of gold. Time to be a hero."]});
 let S;try{S=JSON.parse(localStorage.getItem("pocketrealm")||"null")}catch(e){}
 S=S&&S.mhp?Object.assign(fresh(),S,{view:(S.view==="fight"||S.view==="scene")?"village":S.view,foe:null,scene:null,sb:null,q:S.q&&S.q.id?S.q:null}):fresh();
 const atk=()=>3+S.lvl*2+W[S.w][1]+rb(1), df=()=>1+S.lvl+A[S.a][1]+rb(2), need=()=>15+S.lvl*S.lvl*10;
@@ -129,33 +148,33 @@ const say=t=>{S.log.push(t);if(S.log.length>5)S.log.shift()};
 const save=()=>{try{localStorage.setItem("pocketrealm",JSON.stringify(S))}catch(e){}};
 const go=v=>{S.view=v;draw()};
 function gain(xp,g){S.gold+=g;S.xp+=xp;let m=`+${xp} XP, +${g} gold.`;
- while(S.xp>=need()){S.xp-=need();S.lvl++;S.mhp+=8;S.hp=S.mhp;S.mp=MM();for(const k in SKL)if(SKL[k]==S.lvl)m+=` 🔥 Learned ${SKN[k]}!`;m+=` ✨ Level ${S.lvl}! Fully healed.`}say(m)}
+ while(S.xp>=need()){S.xp-=need();S.lvl++;setTimeout(()=>sfx("lvl"),450);S.mhp+=8;S.hp=S.mhp;S.mp=MM();for(const k in SKL)if(SKL[k]==S.lvl)m+=` 🔥 Learned ${SKN[k]}!`;m+=` ✨ Level ${S.lvl}! Fully healed.`}say(m)}
 function explore(){const z=Z[S.zone],r=Math.random();S.steps++;
- if(r<.55){const e=z.e[rnd(0,z.e.length-1)];S.foe={n:e[0],hp:e[1],mhp:e[1],a:e[2],xp:e[3],g:e[4],boss:0};S.def=S.crit=S.stun=false;SK=false;FX="in";say(`A wild ${e[0]} appears!`);S.view="fight"}
+ if(r<.55){const e=z.e[rnd(0,z.e.length-1)];S.foe={n:e[0],hp:e[1],mhp:e[1],a:e[2],xp:e[3],g:e[4],boss:0};S.def=S.crit=S.stun=false;SK=false;FX="in";say(`A wild ${e[0]} appears!`);S.view="fight";S.sn[e[0]]=S.sn[e[0]]||0;if(Math.random()<.12){say("⚠ Ambush! It strikes first!");foeTurn()}}
  else if(r<.8){const g=rnd(5,12)*(S.zone+1);S.gold+=g;say(`You find a chest with ${g} gold!`);if(Math.random()<.3){S.pot++;say("Inside there’s also a potion! 🧪")}}
- else say(["Wind rustles through the trees. Nothing here.","You find old footprints, and follow them for a while.","A quiet clearing. You catch your breath.","Strange carvings on a rock. Nobody knows what they mean."][rnd(0,3)]);
+ else if(Math.random()<.6)event();else say(["Wind rustles through the trees. Nothing here.","You find old footprints, and follow them for a while.","A quiet clearing. You catch your breath.","Strange carvings on a rock. Nobody knows what they mean."][rnd(0,3)]);
  draw()}
 function boss(){const b=Z[S.zone].b;S.foe={n:b[0],hp:b[1],mhp:b[1],a:b[2],xp:b[3],g:b[4],boss:1};S.def=S.crit=S.stun=false;SK=false;FX="in";say(`⚠ ${b[0]} appears!`);go("fight")}
-function foeTurn(){const f=S.foe;if(S.stun){S.stun=false;say(`${f.n} is stunned and loses its turn!`);return}let d=Math.max(1,f.a+rnd(-1,2)-df());if(S.def)d=Math.ceil(d/2);S.hp-=d;const g=S.def;S.def=false;FX="hero";say(`${f.n} hits you for ${d}.`);if(g&&S.hp>0){const c=Math.ceil(atk()*.6);f.hp-=c;S.crit=true;say(`🛡 Counter! You hit back for ${c}. Next attack is a power strike.`);if(f.hp<=0){win();return}}
+function foeTurn(){const f=S.foe;if(S.stun){S.stun=false;say(`${f.n} is stunned and loses its turn!`);return}const raw=f.a+rnd(-1,2);let d=Math.max(Math.ceil(raw*.35),raw-df());if(S.def)d=Math.ceil(d/2);S.hp-=d;const g=S.def;S.def=false;FX="hero";say(`${f.n} hits you for ${d}.`);if(g&&S.hp>0){const c=Math.ceil(atk()*.6);f.hp-=c;S.crit=true;say(`🛡 Counter! You hit back for ${c}. Next attack is a power strike.`);if(f.hp<=0){win();return}}
  if(S.hp<=0){const l=Math.floor(S.gold/3);S.gold-=l;S.hp=Math.ceil(S.mhp/2);S.foe=null;say(`You black out… and wake in the tavern. Lost ${l} gold.`);if(S.gold<15&&!S.pot){S.pot=1;say("Marta tucks a potion into your pack. “On the house, hero.”")}S.view="village"}}
-function win(){const f=S.foe;say(`${f.n} is defeated!`);gain(f.xp||50,f.g);
- if(f.boss){if(S.boss<=S.zone){S.scene=SC[S.zone];if(S.zone<3)say(`The way to ${Z[S.zone+1].n} is open.`)}S.boss=Math.max(S.boss,S.zone+1);S.steps=0}
+function win(){const f=S.foe;S.sn[f.n]=(S.sn[f.n]||0)+1;sfx("win");say(`${f.n} is defeated!`);gain(f.xp||50,f.g);
+ if(f.boss&&f.hid){S.hd=1;S.rel.push(8);S.scene=HS+" 🎁 Relic: "+rd(8);S.sb="village"}else if(f.boss){if(S.boss<=S.zone){S.scene=SC[S.zone];if(S.zone<3)say(`The way to ${Z[S.zone+1].n} is open.`)}S.boss=Math.max(S.boss,S.zone+1);S.steps=0}
  else{if(Math.random()<.2){S.pot++;say("It dropped a potion! 🧪")}if(Math.random()<.4){S.trink++;say("You pick up a monster trinket. 🦴")}const q=S.q;if(q&&q.t=="kill"&&q.m==f.n&&q.n<q.g){q.n++;say(q.n>=q.g?"📜 Quest objective complete! Report to the tavern board.":`📜 Quest: ${q.n}/${q.g} ${pl(f.n)}`)}}
  S.foe=null;S.view=S.scene?"scene":"zone"}
 function act(k){const f=S.foe;
  if(k=="menu"){SK=true;return draw()}if(k=="back"){SK=false;return draw()}
  if(k=="fire"||k=="heal"||k=="bash"){if(S.mp<SKC[k]||S.lvl<SKL[k])return;S.mp-=SKC[k];SK=false;
   if(k=="fire"){const d=Math.ceil(atk()*.8)+rnd(0,2);f.hp-=d;f.burn=3;f.bd=Math.ceil(atk()*.3);FX="foe";say(`🔥 Fireball hits ${f.n} for ${d} and sets it ablaze!`);if(f.hp<=0)return win2()}
-  if(k=="heal"){const h=Math.min(Math.ceil(S.mhp*.4),S.mhp-S.hp);S.hp+=h;say(`💚 Mend restores ${h} HP.`)}
+  if(k=="heal"){const h=Math.min(Math.ceil(S.mhp*.4),S.mhp-S.hp);S.hp+=h;sfx("heal");say(`💚 Mend restores ${h} HP.`)}
   if(k=="bash"){const d=Math.ceil(atk()*.9)+rnd(0,2);f.hp-=d;FX="foe";say(`🛡 Shield Bash hits for ${d}. ${f.n} is stunned!`);if(f.hp<=0)return win2();S.stun=true}}
  if(k=="atk"){let d=Math.max(1,atk()+rnd(-1,3)),p=S.crit;if(p){d=Math.ceil(d*1.5);S.crit=false}f.hp-=d;FX="foe";say(`${p?"💥 Power strike! ":""}You hit ${f.n} for ${d}.`);if(f.hp<=0)return win2()}
  if(k=="def"){S.def=true;say("You raise your guard: half damage, plus a counter-strike!")}
- if(k=="pot"){if(!S.pot)return;S.pot--;const h=Math.min(35,S.mhp-S.hp);S.hp+=h;say(`You drink a potion: +${h} HP.`)}
+ if(k=="pot"){if(!S.pot)return;S.pot--;const h=Math.min(35,S.mhp-S.hp);S.hp+=h;sfx("heal");say(`You drink a potion: +${h} HP.`)}
  if(k=="bomb"){if(!S.bomb)return;S.bomb--;const d=25+S.lvl*2;f.hp-=d;say(`💣 Bomb! ${d} damage.`);if(f.hp<=0)return win2()}
  if(k=="run"){if(f.boss){say("You can’t flee from a boss!")}else if(Math.random()<.6){say("You escape!");S.foe=null;return go("zone")}else say("You couldn’t get away!")}
  S.mp=Math.min(MM(),S.mp+1);if(f.burn>0){f.burn--;f.hp-=f.bd;say(`🔥 ${f.n} burns for ${f.bd}.`);if(f.hp<=0)return win2()}foeTurn();draw()}
 const win2=()=>{win();draw()};
-const buy=(t,i)=>{if(t=="pot"){if(S.gold<15)return;S.gold-=15;S.pot++;say("Bought a potion.")}
+const buy=(t,i)=>{sfx("coin");if(t=="pot"){if(S.gold<15)return;S.gold-=15;S.pot++;say("Bought a potion.")}
  else if(t=="bomb"){if(S.gold<25)return;S.gold-=25;S.bomb++;say("Bought a bomb.")}
  else{const L=t=="w"?W:A,it=L[i];if(S.gold<it[2])return;S.gold-=it[2];S[t]=i;say(`Bought ${it[0]}!`)}draw()};
 const rest=()=>{if(S.gold<10)return say("“No coin, no bed,” says the barkeep.")||draw();S.gold-=10;S.hp=S.mhp;S.mp=MM();say("You sleep soundly. Fully rested. 💤");draw()};
@@ -169,10 +188,10 @@ const ql=z=>[...QS[z].filter((x,i)=>!S.qx[x.id]&&(i==0||S.qx[QS[z][i-1].id])),..
 const qtake=i=>{if(S.q)return;const x=ql(BZ)[i];if(!x)return;S.q=JSON.parse(JSON.stringify(x));S.q.n=0;say(x.ti?`📜 ${x.ti}: ${x.a}`:`📜 Quest accepted: ${qd(x)}.`);draw()};
 const qturn=()=>{const q=S.q;if(!q||!qok(q))return;if(q.t=="trink")S.trink-=q.g;S.qx[q.id]=1;S.q=null;let m=(q.o?q.o+" ":"")+`+${q.gold} gold, +${q.xp} XP`;
  if(q.rel!=null){S.rel.push(q.rel);m+=`. 🎁 Relic: ${rd(q.rel)}`}else{S.pot++;m+=", +1 potion"}
- gain(q.xp,q.gold);S.scene=m;S.sb="board";S.view="scene";draw()};
+ sfx("coin");gain(q.xp,q.gold);S.scene=m;S.sb="board";S.view="scene";draw()};
 const qdrop=()=>{S.q=null;say("You tear the notice in half.");draw()};
 const rumor=()=>{say(vic()&&RV[S.boss]||RUM[S.boss]);draw()};
-const chat=w=>{say((vic()&&CV[w][S.boss])||CH[w][S.boss]||CH[w][0]);draw()};
+const chat=w=>{if(w=="stranger"&&all8()&&!S.hd){say("The stranger stares at your relics, which glow in unison. “Eight pieces of the old fire. The Hollow King’s throne has waited for you. Go when you are ready.”");return draw()}say((vic()&&CV[w][S.boss])||CH[w][S.boss]||CH[w][0]);draw()};
 const contin=()=>{const t=S.sb||"zone";S.sb=null;S.scene=null;go(t)};
 const sell=()=>{if(!S.trink)return;const g=S.trink*10;say(`Sold ${S.trink} trinkets for ${g} gold. 🪙`);S.gold+=g;S.trink=0;draw()};
 const b=(l,f,c="",d=false)=>`<button class="${c}" ${d?"disabled":""} onclick="${f}">${l}</button>`;
@@ -193,8 +212,12 @@ function draw(){
   if(q)h+=b("✅ Turn in","qturn()","p",!qok(q))+b("✖ Abandon","qdrop()");
   else{if(S.boss>0)for(let i=0;i<=Math.min(S.boss,3);i++)h+=b(Z[i].n,`BZ=${i};draw()`,i==BZ?"p":"");
    L.forEach((x,i)=>h+=b(`${x.ti?"⭐ "+x.ti:qd(x)}<br><small>${qd(x)} · ${x.gold}g ${x.xp}xp${x.rel!=null?" · 🎁 relic":""}</small>`,`qtake(${i})`,"full"))}
-  h+=`<div class="full card" style="margin:0"><small>🎁 Relics ${S.rel.length}/8${S.rel.length?": "+S.rel.map(r=>RL[r][0]).join(", "):""}</small></div>`+b("◀ Tavern","go('tavern')","full")}
- if(v=="village")h=`<div class="full card" style="margin:0"><b>Hearthmoor Village</b><br><small>Smoke curls from the chimneys. Where to?</small></div>`+b("🌲 Adventure","go('zone')","p")+b("🍺 Tavern","go('tavern')")+b("🧪 General Store","go('store')")+b("🔨 Blacksmith","go('smith')");
+  h+=`<div class="full card" style="margin:0"><small>🎁 Relics ${S.rel.filter(r=>r<8).length}/8${S.rel.length?": "+S.rel.map(r=>RL[r][0]).join(", "):""}</small></div>`+b("◀ Tavern","go('tavern')","full")}
+ if(v=="event"){const k=S.ev;h=k=="merchant"?b("🧪 Potion · 10g","ev('pot')")+b("💣 Bomb · 18g","ev('bomb')")+b("Walk on","ev('x')","full"):k=="shrine"?b("🙏 Pray","ev('pray')","p")+b("Walk on","ev('x')"):b("🔓 Open it","ev('open')","p")+b("Leave it","ev('x')")}
+ if(v=="bestiary"){const dc=ALL.filter(m=>!m.hid&&S.sn[m.n]!=null).length;
+  const rw=m=>{const n=S.sn[m.n],st="display:flex;gap:10px;align-items:center;margin:8px 0";return n==null?`<div style="${st}"><span style="width:40px;text-align:center;font-size:24px">❔</span><span><b>???</b><br><small>${m.zn}</small></span></div>`:`<div style="${st}"><img src="${sprURL(m.n)}" width="40" height="40" style="image-rendering:pixelated"><span><b>${m.b?"👑 ":""}${m.n}</b><br><small>${m.zn} · HP ${m.hp} · ATK ${m.a} · slain ${n}</small></span></div>`};
+  h=`<div class="full card" style="margin:0;max-height:58vh;overflow:auto"><b>📖 Bestiary</b> <small>${dc}/16 discovered</small>${ALL.filter(m=>!m.hid||S.sn[m.n]!=null).map(rw).join("")}</div>`+b("🏠 Village","go('village')","full")}
+ if(v=="village")h=`<div class="full card" style="margin:0"><b>Hearthmoor Village</b><br><small>Smoke curls from the chimneys. Where to?</small></div>`+b("🌲 Adventure","go('zone')","p")+b("🍺 Tavern","go('tavern')")+b("🧪 General Store","go('store')")+b("🔨 Blacksmith","go('smith')")+(all8()&&!S.hd?b("🗝 Hollow Throne","hollow()","full"):"")+b("📖 Bestiary","go('bestiary')","full");
  if(v=="zone"){const z=Z[S.zone];h=`<div class="full card" style="margin:0"><b>${z.n}</b><br><small>Explored ${S.steps} steps${S.boss>S.zone?" · boss defeated":""}</small></div>`+b("🔍 Explore","explore()","p full")
   +b(`👑 Challenge ${z.b[0]}`,"boss()","full",S.steps<4||S.boss>S.zone)
   +(S.zone>0?b("◀ Prev zone","S.zone--;S.steps=0;draw()"):"")+(S.zone<3?b("Next zone ▶","S.zone++;S.steps=0;draw()","",S.boss<=S.zone):"")+b("🏠 Village","go('village')","full")}
@@ -203,6 +226,7 @@ function draw(){
  if(v=="smith"){for(let i=1;i<W.length;i++){h+=b(`${W[i][0]}<br><small>+${W[i][1]} ⚔ · ${W[i][2]}g</small>`,`buy('w',${i})`,"",S.w>=i||S.gold<W[i][2])}
   for(let i=1;i<A.length;i++){h+=b(`${A[i][0]}<br><small>+${A[i][1]} 🛡 · ${A[i][2]}g</small>`,`buy('a',${i})`,"",S.a>=i||S.gold<A[i][2])}h+=b("💬 Talk to Brann","chat('smith')","full")+b("🏠 Leave","go('village')","full")}
  $("acts").innerHTML=h;save()}
+$("snd").textContent="Sound: "+(S.mute?"off":"on");$("snd").onclick=e=>{e.preventDefault();S.mute=!S.mute;$("snd").textContent="Sound: "+(S.mute?"off":"on");sfx("coin");save()};
 $("reset").onclick=e=>{e.preventDefault();S=fresh();draw()};
 const box=$("codebox"),ta=$("code");
 $("exp").onclick=e=>{e.preventDefault();box.style.display="block";$("codego").style.display="none";$("codehelp").textContent="Copy this code somewhere safe (Notes works well). Use Load code to restore it.";ta.value=btoa(unescape(encodeURIComponent(JSON.stringify(S))));ta.select()};
