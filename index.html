@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Pocket Realm</title>
+<title>Pocket Barovia</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Pocket Realm">
-<meta name="theme-color" content="#2b2118">
+<meta name="apple-mobile-web-app-title" content="Pocket Barovia">
+<meta name="theme-color" content="#0d0a0f">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{--bg:#f3ead6;--card:#fffaf0;--ink:#2b2118;--mut:#7a6a58;--acc:#a8431f;--hp:#c0392b;--xp:#3b7ea1;--line:#d9c9a8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1713;--card:#272019;--ink:#f1e6d0;--mut:#a89880;--acc:#e07a4a;--hp:#e0594a;--xp:#5fb0d6;--line:#40362a}}
-:root[data-theme="dark"]{--bg:#1b1713;--card:#272019;--ink:#f1e6d0;--mut:#a89880;--acc:#e07a4a;--hp:#e0594a;--xp:#5fb0d6;--line:#40362a}
+:root{--bg:#0d0a0f;--card:#171117;--ink:#e8dccb;--mut:#8f807b;--acc:#b3263a;--hp:#c23a4a;--xp:#8a6ad0;--line:#33252b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#d8cfc2;--card:#ebe3d7;--ink:#1d1418;--mut:#6b5b57;--acc:#8b1a2b;--hp:#8b1a2b;--xp:#5a4a9a;--line:#bfb2a4}}
+:root[data-theme="light"]{--bg:#d8cfc2;--card:#ebe3d7;--ink:#1d1418;--mut:#6b5b57;--acc:#8b1a2b;--hp:#8b1a2b;--xp:#5a4a9a;--line:#bfb2a4}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Georgia,"Times New Roman",serif;min-height:100vh}
 main{max-width:480px;margin:0 auto;padding:12px}
@@ -21,11 +21,12 @@ h1{font-size:18px;margin:0 0 8px;letter-spacing:.08em;text-transform:uppercase;c
 .bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:4px}
 .bar i{display:block;height:100%;background:var(--hp);transition:width .3s}
 .bar.x i{background:var(--xp)}
+.bar.d i{background:linear-gradient(90deg,#5a2a7a,#a0204a)}
 .lbl{font-size:13px;color:var(--mut);display:flex;justify-content:space-between}
 .log{min-height:110px;font-size:15px}
 .log p{margin:0 0 5px}.log p:last-child{font-weight:bold}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-button{touch-action:manipulation;font:inherit;font-size:15px;padding:12px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-align:center}
+button{font:inherit;font-size:15px;padding:12px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-align:center}
 button:active{transform:scale(.97)}
 button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
 button:disabled{opacity:.4}
@@ -39,12 +40,12 @@ canvas{image-rendering:pixelated}
 .in{animation:sl .45s ease-out}@keyframes sl{from{transform:translateX(120px);opacity:0}}
 .shake{animation:sk .35s}@keyframes sk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 </style></head><body><main>
-<h1>⚔ Pocket Realm</h1>
+<h1>☩ Pocket Barovia</h1>
 <div class="card" id="hud"></div>
 <div class="stage" id="stage"></div>
 <div class="card log" id="log"></div>
 <div class="grid" id="acts"></div>
-<p style="text-align:center"><small><a href="#" id="snd" style="color:inherit">Sound</a> · <a href="#" id="exp" style="color:inherit">Save code</a> · <a href="#" id="imp" style="color:inherit">Load code</a> · <a href="#" id="reset" style="color:inherit">New game</a> · v3.0 map</small></p>
+<p style="text-align:center"><small><a href="#" id="snd" style="color:inherit">Sound</a> · <a href="#" id="exp" style="color:inherit">Save code</a> · <a href="#" id="imp" style="color:inherit">Load code</a> · <a href="#" id="reset" style="color:inherit">New game</a> · Barovia v1.0</small></p>
 <div class="card" id="codebox" style="display:none"><small id="codehelp"></small><textarea id="code" rows="4" style="width:100%;margin-top:6px;font:12px monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px"></textarea><button class="p" id="codego" style="width:100%;margin-top:6px">Load</button></div>
 </main>
 <script>
@@ -52,48 +53,49 @@ const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const W=[["Rusty Sword",0,0],["Iron Sword",3,40],["Steel Sword",6,120],["Mithril Blade",10,300],["Dragonbone Blade",15,600]];
 const A=[["Rags",0,0],["Leather Armor",2,35],["Chain Mail",4,110],["Plate Armor",7,280],["Dragonscale Mail",11,550]];
 const Z=[
-{n:"Whispering Woods",e:[["Slime",12,4,6,4],["Wild Wolf",18,6,9,6],["Bandit",22,7,12,12]],b:["Wolf King",55,10,45,70]},
-{n:"Old Mines",e:[["Cave Bat",26,10,16,10],["Goblin Miner",34,12,22,18],["Rock Golem",48,14,30,26]],b:["Mine Wraith",100,18,90,160]},
-{n:"Ashen Keep",e:[["Skeleton",58,19,36,30],["Fire Imp",62,23,44,36],["Dark Knight",80,22,55,50]],b:["Ash Lord",150,26,120,220]},
-{n:"Frostfang Peaks",e:[["Ice Wraith",90,27,70,50],["Yeti",115,30,85,60],["Frost Archer",100,33,95,70]],b:["Frost Wyrm",260,36,300,500]}];
+{n:"Death House & Svalich Woods",e:[["Zombie",12,4,6,4],["Dire Wolf",18,6,9,6],["Animated Armor",22,7,12,12]],b:["Shambling Mound",55,10,45,70]},
+{n:"Old Bonegrinder & Vallaki",e:[["Needle Blight",26,10,16,10],["Mongrelfolk",34,12,22,18],["Ghoul",48,14,30,26]],b:["Morgantha",100,18,90,160]},
+{n:"Argynvostholt & Krezk",e:[["Specter",58,19,36,30],["Banshee",62,23,44,36],["Ghost Knight",80,22,55,50]],b:["Vladimir Horngaard",150,26,120,220]},
+{n:"Castle Ravenloft",e:[["Vampire Spawn",90,27,70,50],["Gargoyle",115,30,85,60],["Swarm of Bats",100,33,95,70]],b:["Strahd von Zarovich",260,36,300,500]}];
 const RUM=[
-"“Wolves have grown bold,” mutters the barkeep. “They follow a great grey king in the Whispering Woods. Slay him and the road opens.”",
-"“Miners stopped coming home,” she whispers. “A wraith drifts the Old Mines, wearing a crown of pickaxes.”",
-"“Beyond the mines lies the Ashen Keep,” says an old soldier. “The Ash Lord sleeps there. He’s why the sky turns red at dusk.”",
-"“The sky is clearing,” says the barkeep, “but the north wind smells of snow. They say it all began up in the Frostfang Peaks.”",
-"“You did it,” the whole tavern cheers. Hearthmoor is safe, hero. But the wilds still need a brave soul…"];
-const RL=[["Wolf-Tooth Charm",2,0,0],["Hunter’s Cloak",0,2,0],["Miner’s Lantern",0,0,3],["Wraith-Glass Pendant",3,0,0],["Ashen Gauntlet",0,3,0],["Emberheart Locket",2,2,0],["Frostbitten Amulet",0,4,2],["Wyrmscale Crown",4,2,0],["Crown of Embers",5,5,3]];
+"“The burgomaster is dead and the wolves know it,” mutters Danika. “His son Ismark hires anyone with a spine.”",
+"“The Old Bonegrinder grinds bones into flour,” says Danika. “Morgantha and her daughters run it. Do not eat the bread.”",
+"“Vallaki keeps smiling and keeps burying,” she says. “Beyond it the ghosts of Argynvostholt still hold their post. Krezk keeps its gates shut.”",
+"“The castle’s lights burned all night,” says Danika quietly. “He knows you are coming. Everyone does.”",
+"The tavern is silent, then someone laughs and weeps at once. “Are the mists thinner?” Danika asks. Perhaps they are."];
+const RL=[["Silvered Dagger",2,0,0],["Ireena’s Locket",0,2,0],["Baron’s Signet",0,0,3],["Tome of Strahd",3,0,1],["Horngaard Crest",0,3,0],["Holy Symbol of Ravenkind",2,2,0],["Sunsword",4,0,0],["Ravenloft Black Key",0,4,2],["Heart of Sorrow",5,5,3]];
 const rb=i=>S.rel.reduce((a,r)=>a+RL[r][i],0);
 const rd=r=>`${RL[r][0]} (${[RL[r][1]&&"+"+RL[r][1]+" ATK",RL[r][2]&&"+"+RL[r][2]+" DEF",RL[r][3]&&"+"+RL[r][3]+" MP"].filter(Boolean).join(", ")})`;
 const QS=[[
-{id:"s00",ti:"The Missing Woodcutter",t:"kill",m:"Wild Wolf",g:4,gold:40,xp:30,rel:0,a:"Old Tam never came home from the woods. Wolves circle his camp.",o:"Tam’s camp is empty, but he left a charm behind. “For luck,” says his note."},
-{id:"s01",ti:"Trophies for the Shrine",t:"trink",g:4,gold:60,xp:45,rel:1,a:"The shrine was stripped in the wolf raids. Bring 4 trinkets to restock it.",o:"The priest weeps, then drapes a hunter’s cloak over your shoulders."}],[
-{id:"s10",ti:"The Lost Lantern",t:"kill",m:"Goblin Miner",g:4,gold:100,xp:70,rel:2,a:"Foreman Dolk lost his lantern to a goblin crew in the lower tunnels.",o:"Dolk grins. “Keep it. It shines brighter for you.”"},
-{id:"s11",ti:"Echoes in the Rock",t:"kill",m:"Rock Golem",g:3,gold:140,xp:100,rel:3,a:"Something hums inside the golems’ stone chests. Dolk wants to know what.",o:"Inside a shattered golem you find a pendant of black glass. It hums your name."}],[
-{id:"s20",ti:"Ashes of the Fallen",t:"kill",m:"Skeleton",g:4,gold:200,xp:130,rel:4,a:"The Keep’s old guards still walk. Give them rest.",o:"A fallen captain’s gauntlet slips from a rattling arm, almost grateful."},
-{id:"s21",ti:"Embers Remember",t:"kill",m:"Fire Imp",g:3,gold:260,xp:170,rel:5,a:"The Stranger wants imp-ash to read the Keep’s old fire.",o:"A locket forms in the ash, warm as a heartbeat."}],[
-{id:"s30",ti:"The Frozen Trail",t:"kill",m:"Yeti",g:4,gold:360,xp:220,rel:6,a:"Travelers are vanishing on the north road. Yetis block the pass.",o:"A frozen traveler clutches an amulet. You think he’d want you to have it."},
-{id:"s31",ti:"The Last Arrow",t:"kill",m:"Frost Archer",g:3,gold:500,xp:300,rel:7,a:"Archers on the ridge guard the wyrm’s lair. Clear them.",o:"The last archer drops a crown of wyrm scales, meant for whoever slays his master."}]];
+{id:"s00",ti:"Ismark’s Request",t:"kill",m:"Dire Wolf",g:4,gold:40,xp:30,rel:0,a:"Ismark Kolyanovich bars his dead father’s door against the howling. “Thin the wolves and I’ll pay in silver and blood.”",o:"Ismark presses a silvered dagger into your hand. “My father’s. It never missed.”"},
+{id:"s01",ti:"The House of Rose and Thorn",t:"kill",m:"Animated Armor",g:3,gold:60,xp:45,rel:1,a:"Something in Death House still stitches nightmares for children. Silence the armor in its halls.",o:"In the dust, a locket with a familiar face. Ireena will want to know her family’s memory survived."}],[
+{id:"s10",ti:"All Will Be Well!",t:"kill",m:"Needle Blight",g:4,gold:100,xp:70,rel:2,a:"Baron Vargas Vallakovich orders the road cleared for his festival. “Smile and obey.” The blights are real, at least.",o:"The Baron’s signet is pressed into your palm. “All will be well. Do not forget.”"},
+{id:"s11",ti:"Bread and Bones",t:"kill",m:"Ghoul",g:3,gold:140,xp:100,rel:"T0",a:"Madam Eva’s cards promised a treasure near the Old Bonegrinder. Ghouls feast where it lies.",o:"In the nest, the treasure the cards named. It is colder than it should be."}],[
+{id:"s20",ti:"The Dragon-Knights’ Oath",t:"kill",m:"Ghost Knight",g:4,gold:200,xp:130,rel:4,a:"The ghost-knights of Argynvostholt still patrol, bound to a dead oath. Break their ranks.",o:"A crest of the Order, still bright. Vladimir’s men will not need it now."},
+{id:"s21",ti:"The Gates of Krezk",t:"kill",m:"Banshee",g:3,gold:260,xp:170,rel:"T1",a:"Krezk’s burgomaster begs for the wailing to stop. The Abbot says the artifact lies past the screams.",o:"The screaming stops. Beneath the banshee’s perch lies what the cards promised."}],[
+{id:"s30",ti:"The Raven’s Keys",t:"kill",m:"Gargoyle",g:4,gold:360,xp:220,rel:7,a:"Strahd’s keys hang about a gargoyle’s neck. They watch the halls of Ravenloft. Pry them loose.",o:"A black key, warm as a held breath. Doors in Castle Ravenloft open to it."},
+{id:"s31",ti:"The Last Light",t:"kill",m:"Vampire Spawn",g:3,gold:500,xp:300,rel:"T2",a:"The last treasure the cards named lies deep in the castle, guarded by Strahd’s children.",o:"The final piece. The castle itself seems to hold its breath."}]];
 const CV={
-smith:["","“The Wolf King himself!” Brann whistles. “Take a breath before the mines. The woods owe you some peace.”","“The Wraith is gone and the mine is yours,” says Brann. “Don’t rush into the Keep. Let me sharpen that blade first.”","“You felled the Ash Lord and the sky is clearing,” Brann grins. “Stay for a drink before the frozen north.”","“The Frost Wyrm itself,” Brann says quietly. “Hang your sword on the wall for a day, hero.”"],
-store:["","Marta claps. “The wolves have gone quiet! Everyone’s talking about it. Rest up before heading deeper.”","“The miners are crying with joy,” says Marta. “Grab bombs before the Keep. It’s bad business to go in light.”","“The ash is settling and the children are outside again,” says Marta. “Frostfang can wait until you’re stocked.”","“You’ve done it all,” Marta says softly. “Everything on the shelf is yours tonight, in spirit.”"],
-stranger:["","The stranger studies you. “The king is dead, but the ember-stone still warms. Something sent him. Don’t linger here.”","“You are close,” the stranger says. “The heat in your pack is growing. Go to the Keep when you are ready.”","The stranger gives a thin smile. “You beat the Ash Lord. I did not think a mortal could. The cold is watching you now.”","“It is finished,” the stranger whispers, and for a moment he looks warm. Then he is only a man in a hood again."]};
-const RV=["","The barkeep slides you a mug. “The Wolf King’s head is on everyone’s lips. The mines are next, if you’re brave.”","“A mug on the house for the Wraith-slayer,” says the barkeep. “The Keep looms. Stock up.”","“You’ve earned a quiet night,” says the barkeep. “Snow is coming down on the north road. Rest first.”","The whole tavern raises a mug to you. “To the hero of Hearthmoor!”"];
+smith:["","“The Mound itself,” says the smith. “Take a night’s rest. The hills won’t be gentler tomorrow.”","“You brought Morgantha down,” he says. “Careful in Vallaki. They smile at everything.”","“Horngaard’s dead and Argynvostholt is silent,” says the smith. “Go to Ravenloft only when you’re ready.”","“It’s done,” he says, staring at his hands. “Take my best hammer, if the sun allows.”"],
+store:["","“Breathe before the hills,” says Bildrath. “My shelves aren’t going anywhere. Neither are the wolves.”","“Morgantha’s gone? The bread I sell is just bread now,” he mutters.","“Count your blessings tonight,” says Bildrath. “Then count your bombs.”","“You’ve done it all,” Bildrath says softly. “Even the mists are listening.”"],
+stranger:["","“You walk with the dead’s blessing,” says Eva. “Rest. The hills wait.”","“The windmill haunts no one now,” she says. “Rest. The road won’t.”","Eva nods. “The dragon’s order is at peace. Only the Count remains. Take your time. He will not.”","“The cards are blank,” Eva murmurs. “No one in Barovia has heard it so quiet.”"],
+ismark:["","“You’re hurt. Rest,” says Ismark. “Ireena will tend you.”","“The hag is dead,” he repeats, as if testing it. “Ireena wept for a good hour.”","“You’ve earned a night’s sleep, friend,” says Ismark. “Strahd will wait.”","“I never thought I’d see him fall,” says Ismark. “Neither did she.”"]};
+const RV=["","Danika pours without being asked. “The Mound fell. The house is quiet. That is when to worry.”","“Morgantha is dead,” Danika says, almost smiling. “Even the bread tastes better. Almost.”","“A revenant knight laid to rest,” she murmurs. “Strahd will not be pleased.”","“Strahd is gone,” someone whispers. Danika raises a cup to the empty window."];
 const vic=()=>S.boss>=1&&S.zone==S.boss-1;
 const pl=m=>{const[b,t]=m.split(" +");return(b=="Wild Wolf"?"Wild Wolves":b+"s")+(t?" +"+t:"")};
 let BZ=0,BT=0;
-const ALL=[...Z.flatMap(z=>[...z.e.map(e=>({n:e[0],hp:e[1],a:e[2],zn:z.n})),{n:z.b[0],hp:z.b[1],a:z.b[2],zn:z.n,b:1}]),{n:"The Hollow King",hp:420,a:44,zn:"Hollow Throne",b:1,hid:1}];
+const ALL=[...Z.flatMap(z=>[...z.e.map(e=>({n:e[0],hp:e[1],a:e[2],zn:z.n})),{n:z.b[0],hp:z.b[1],a:z.b[2],zn:z.n,b:1}]),{n:"Vestige of the Dark Powers",hp:420,a:44,zn:"Amber Temple",b:1,hid:1}];
 const sprURL=(n,t)=>spr(n,8,"",t).toDataURL();
-const HS="The Hollow King shatters like glass. The last ember flows into the relics on your belt, and they blaze into a single warm crown. 🔥 The old fire is whole again. Hearthmoor will never be cold.";
+const HS="The Vestige of the Dark Powers cracks like old amber and dims. The Heart of Sorrow beats once in your hand, and something far away, patient, takes notice. 🕯 Barovia is free. For now.";
 const SFX={hit:[[300,.05],[180,.08]],hurt:[[150,.1,"sawtooth"],[90,.15,"sawtooth"]],in:[[400,.05],[500,.05],[650,.09]],lvl:[[523,.1],[659,.1],[784,.1],[1047,.22]],win:[[392,.09],[523,.09],[659,.14]],coin:[[988,.06],[1319,.12]],heal:[[500,.07],[700,.07],[900,.11]]};
 let AC=null;
 const sfx=n=>{if(S.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state=="suspended")AC.resume();let t=AC.currentTime;(SFX[n]||[]).forEach(([f,d,ty])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty||"square";o.frequency.value=f;g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);t+=d})}catch(e){}};
 const all8=()=>S.boss>=4&&S.rel.filter(r=>r<8).length==8;
 function scale(){const f=S.foe,n=S.ng||0,h=1+n,a=1+.6*n,r=1+.6*n;f.hp=f.mhp=Math.ceil(f.mhp*h);f.a=Math.ceil(f.a*a);f.xp=Math.ceil((f.xp||50)*r);f.g=Math.ceil(f.g*r);f.base=f.n;f.t=n;if(n)f.n+=" +"+n}
 function ng(){const k=fresh();Object.assign(k,{ng:S.ng+1,rel:S.rel,sn:S.sn,mute:S.mute,lo:S.lo});S=k;S.mp=MM();S.log=[];
- const n=S.ng,e={1:"❄ Frost Lance unlocked! Swap it in at 🎒 Loadout.",2:"🗡 Blade Dance unlocked! Swap it in at 🎒 Loadout.",3:"🩸 Soul Siphon unlocked! Swap it in at 🎒 Loadout."}[n];
+ const n=S.ng,e={1:"🌙 Moonbeam unlocked! Swap it in at 🎒 Loadout.",2:"🗡 Silver Flurry unlocked! Swap it in at 🎒 Loadout.",3:"🩸 Soul Drain unlocked! Swap it in at 🎒 Loadout."}[n];
  say(`🔁 New Game+ ${n}! The monsters are stronger, and changed.`);if(e)say(e);sfx("lvl");go("village")}
-function event(){const k=["merchant","shrine","chest"][rnd(0,2)];S.ev=k;S.view="event";say({merchant:"🛒 A wandering merchant waves you over. “Special prices, friend!”",shrine:"⛩ You find a mossy shrine humming with warmth.",chest:"🎁 A strange iron chest sits in the road, unlocked but humming."}[k])}
+function event(){const k=["merchant","shrine","chest"][rnd(0,2)];S.ev=k;S.view="event";say({merchant:"🛒 A Vistani peddler waves you over. “Fine wares, friend. Fine coin.”",shrine:"⛩ A weathered roadside shrine, candles guttering in the fog.",chest:"🎁 A rusted coffer lies in the ditch, unlocked."}[k])}
 function ev(a){const z=S.zone+1;
  if(a=="pot"){if(S.gold<10)return;S.gold-=10;S.pot++;say("Bought a potion.");sfx("coin");return draw()}
  if(a=="bomb"){if(S.gold<18)return;S.gold-=18;S.bomb++;say("Bought a bomb.");sfx("coin");return draw()}
@@ -101,57 +103,26 @@ function ev(a){const z=S.zone+1;
  else if(a=="open"){if(Math.random()<.65){const g=rnd(25,45)*z;S.gold+=g;say(`The chest holds ${g} gold! 🪙`);sfx("coin")}else{const l=Math.ceil(S.mhp*.12);S.hp=Math.max(1,S.hp-l);say(`It’s a trap! -${l} HP.`)}}
  else say("You move on.");
  S.view="zone";draw()}
-function hollow(){S.foe={n:"The Hollow King",hp:420,mhp:420,a:44,xp:900,g:1000,boss:1,hid:1};scale();S.def=S.crit=S.stun=false;SK=false;FX="in";say("The throne room is silent… then the Hollow King rises.");S.view="fight";draw()}
-const MW=20,MH=28,MC={},TH=[["#6aa84f","#2f6b2f","#3b7ea1","#3f8a3f","#5a3a1e"],["#8a7560","#3a2f26","#2b4a6b","#554639","#2a2118"],["#5a4a48","#2a1512","#d9531e","#3d2320","#1a0c0a"],["#e8f4fb","#7fa4c4","#3b7ea1","#a8c8e0","#5f86a8"]];
-function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function gm(z){if(MC[z])return MC[z];const R=rng(91+z*177),ri=(a,b)=>a+Math.floor(R()*(b-a+1)),E=(x,y)=>x==0||y==0||x==MW-1||y==MH-1;
- let t=[...Array(MH)].map((_,y)=>[...Array(MW)].map((_,x)=>E(x,y)||R()<.44?1:0));
- for(let p=0;p<3;p++)t=t.map((r,y)=>r.map((v,x)=>{if(E(x,y))return 1;let n=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if((i||j)&&t[y+j][x+i]==1)n++;return n>=5||(v==1&&n>=4)?1:0}));
- for(let k=0;k<3;k++){const lx=ri(3,MW-4),ly=ri(4,MH-5);for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(i*i+j*j<=5&&t[ly+j][lx+i]==0)t[ly+j][lx+i]=2}
- const W=[[10,26]];for(let y=22;y>=6;y-=4)W.push([ri(3,MW-4),y]);W.push([10,2]);
- const cv=(a,b)=>{let[x,y]=a;t[y][x]=0;while(x!=b[0]){x+=Math.sign(b[0]-x);t[y][x]=0}while(y!=b[1]){y+=Math.sign(b[1]-y);t[y][x]=0}};
- for(let i=0;i<W.length-1;i++)cv(W[i],W[i+1]);
- const o={},at=(p,k)=>o[p[1]*MW+p[0]]={k};
- ["gate","chest","shrine","chest","merch","chest","boss"].forEach((k,i)=>at(W[i],k));
- for(const wi of[2,4]){const[bx,by]=W[wi],d=bx<10?1:-1;let x=bx;for(let n=0;n<5;n++){if(x+d<1||x+d>MW-2)break;x+=d;t[by][x]=0}if(!o[by*MW+x])at([x,by],"chest")}
- return MC[z]={t,o,s:[10,26]}}
-function enter(){const M=gm(S.zone);[S.px,S.py]=M.s;S.cd=3;go("zone")}
-function mv(dx,dy){if(S.view!="zone")return;const M=gm(S.zone),nx=S.px+dx,ny=S.py+dy;if(nx<0||ny<0||nx>=MW||ny>=MH||M.t[ny][nx]>0)return;S.px=nx;S.py=ny;const o=M.o[ny*MW+nx],id=S.zone+":"+(ny*MW+nx);
- if(o){
-  if(o.k=="gate")return go("village");
-  if(o.k=="chest"){if(!S.mo[id]){S.mo[id]=1;const g=Math.ceil(rnd(25,45)*(S.zone+1)*(1+.6*S.ng));S.gold+=g;sfx("coin");say(`🎁 A chest! +${g} gold.`)}return draw()}
-  if(o.k=="shrine"){if(!S.mo[id]){S.mo[id]=1;S.ev="shrine";S.view="event";say("⛩ A mossy shrine hums with warmth.")}return draw()}
-  if(o.k=="merch"){S.ev="merchant";S.view="event";say("🛒 A wandering merchant waves you over.");return draw()}
-  if(o.k=="boss"){if(S.boss<=S.zone)return boss();if(S.zone<3){S.zone++;say(`You slip through the lair into ${Z[S.zone].n}.`);return enter()}return draw()}}
- if(S.cd>0)S.cd--;else{const r=Math.random();if(r<.075)return explore(.1);if(r<.09){event();return draw()}}
- draw()}
-function drawMap(){const c=$("map");if(!c)return;const x=c.getContext("2d");x.imageSmoothingEnabled=false;x.font="13px serif";x.textBaseline="top";
- const M=gm(S.zone),th=TH[S.zone],V=9,cx=Math.max(0,Math.min(MW-V,S.px-4)),cy=Math.max(0,Math.min(MH-V,S.py-4));
- for(let j=0;j<V;j++)for(let i=0;i<V;i++){const tx=cx+i,ty=cy+j,t=M.t[ty][tx],X=i*16,Y=j*16;
-  x.fillStyle=th[t];x.fillRect(X,Y,16,16);
-  if(t==1){x.fillStyle=th[3];x.fillRect(X+3,Y+2,10,8);x.fillStyle=th[4];x.fillRect(X+7,Y+10,2,5)}
-  else if(t==2){x.fillStyle=th[3];x.fillRect(X+2,Y+7,12,1)}
-  else if((tx*7+ty*13)%6==0){x.fillStyle=th[3];x.fillRect(X+5,Y+6,2,2)}
-  const o=M.o[ty*MW+tx];if(o){const used=S.mo[S.zone+":"+(ty*MW+tx)];
-   if(o.k=="boss"){if(S.boss>S.zone)x.fillText("🚪",X+1,Y+1);else x.drawImage(spr(Z[S.zone].b[0],16,"",S.ng||0),X,Y,16,16)}
-   else x.fillText(o.k=="gate"?"🏠":o.k=="merch"?"🛒":o.k=="shrine"?(used?"▫️":"⛩"):(used?"▫️":"🎁"),X+1,Y+1)}}
- x.drawImage(spr("Hero",16),(S.px-cx)*16,(S.py-cy)*16,16,16)}
-document.onkeydown=e=>{const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(m){e.preventDefault();mv(m[0],m[1])}};
+function hollow(){S.foe={n:"Vestige of the Dark Powers",hp:420,mhp:420,a:44,xp:900,g:1000,boss:1,hid:1};scale();S.def=S.crit=S.stun=false;SK=false;FX="in";say("The throne room is silent… then the Vestige stirs in its amber.");S.view="fight";draw()}
+const tarokka=()=>"🔮 The cards fall: "+[1,2,3].map(i=>`${RL[S.tk[i-1]][0]} in ${Z[i].n}`).join("; ")+".";
+const STK=["","A tall, pale man steps from the mist, clapping slowly. “Splendid. My wolves are quite fond of you.” Strahd von Zarovich smiles with too many teeth.","Strahd waits in the tavern’s corner, wine untouched. “You are killing my servants, my guest. Let me show you the price.”","Strahd stands in the road home, cloak stirring with no wind. “One more guardian, and my gates open. Let us see if you deserve them.”"];
+function stalk(){const n=S.boss;S.foe={n:"Strahd von Zarovich",hp:9999,mhp:9999,a:[0,14,22,30][n],xp:0,g:0,boss:0,stalk:1};S.def=S.crit=S.stun=false;SK=false;S.stk=0;FX="in";say(STK[n]);say("You cannot win this. Survive four rounds, or run.");S.view="fight";draw()}
 const SC=[
-"The Wolf King collapses and the howling falls silent. Around his neck hangs a cracked ember-stone, warm to the touch. You pocket it. Whatever made the wolves bold, it wasn’t hunger.",
-"The Mine Wraith dissolves into dust and pickaxes. Behind it the tunnel floor glows faintly red, and the ember-stone in your pack pulses in answer. The trail leads to the Ashen Keep.",
-"The Ash Lord kneels and his armor crumbles. “I only guarded the fire,” he rasps. “The Frost Wyrm woke, and its cold drove the embers to us.” The red sky begins to fade. Far to the north, snow is falling.",
-"The Frost Wyrm’s roar fades into the wind, and warmth floods the valley. Far below, Hearthmoor’s chimneys glow. 🏆 You saved the realm, hero. The wilds are still yours to roam."];
+"The Shambling Mound collapses into the cellar’s rot. Behind it a stairwell climbs out of the earth, and the mist outside seems thinner for a breath. You carry out a child’s tiny shoe. Somewhere, someone stops crying.",
+"Morgantha’s laughter curdles as the windmill’s gears grind to a halt. In the ash, a tray of dream pastries rots to dust. The road to Vallaki and beyond lies open. Far off, wolves howl in answer.",
+"Vladimir Horngaard bows his head, armor falling like autumn leaves. “Tell the Order we kept faith.” The ghosts of Argynvostholt fade. From the north, bells toll once from Castle Ravenloft.",
+"Strahd von Zarovich kneels among broken stone, no longer smiling. “Tatyana…” he whispers, and falls to dust. The mists tremble, and the sun rises over Barovia for the first time in four hundred years. You are not sure the curse has ended. Only that it has paused to watch you."];
 const CH={
-smith:["Brann squints at your rusty sword. “That’s not a weapon, that’s a suggestion. Come back with coin.”","“The Wolf King’s down? The whole town’s talking. Fine iron’s ready when you are.”","“The mine’s quiet and my ore deliveries are back. Time for mithril, hero.”","“The Ash Lord’s gone,” says Brann. “I’ve been saving dragonbone for a day like this.”","“Best work I ever did is on your back,” says Brann, polishing a shield. “Drinks on me.”"],
-store:["Marta smiles. “First day? Potions are 15 gold. Don’t be proud, drink one.”","“You smell of wolf,” Marta laughs. “Bring me any trinkets you find. I pay 10 gold each.”","“The miners are back in the shop,” says Marta. “Bombs are selling out.”","“The sky’s clearing,” says Marta. “Folks are painting their doors again.”","“Thanks to you we’re open late tonight,” Marta beams."],
-stranger:["","A hooded stranger turns your ember-stone in his fingers. “This was made to hold a fire. Something stole the fire. Follow the heat.”","“The Mine Wraith was afraid,” the stranger murmurs. “Something is driving creatures toward the Keep.”","The stranger lowers his hood. His eyes are frost-white. “The Ash Lord told the truth. Go north, hero. I cannot follow.”","The stranger’s seat is empty. Frost has melted around it, and a small ember glows on the table."]};
+smith:["The smith eyes your gear. “That won’t cut a Barovian wolf, let alone what follows them. Buy iron before dark.”","“The Mound is dead, so the house stops whispering to me,” says the smith. “Steel next. The hills are worse.”","“Morgantha’s windmill stopped turning,” he says. “I can smell bread that isn’t made of bone.”","“Ghost-knights fallen? Then the dragon’s oath is paid,” says the smith. “Silver now. Strahd hates silver.”","“We stand in daylight,” he whispers. “I forgot how my own shadow looked.”"],
+store:["Bildrath counts his coins twice. “Potions, fifteen. The mists accept no credit.”","“You walked out of Death House?” Bildrath mutters. “Few do. Buy bombs.”","“The windmill’s stopped, my flour comes in again,” he says, almost happy. “Almost.”","“Vladimir is dead,” says Bildrath. “They say Strahd hated him most. Buy everything.”","“Barovia needs a merchant again,” he says. “Everything is on the house tonight. In spirit.”"],
+stranger:["Madam Eva lays out her cards, then studies you for a long time. “The mists chose you. They do that when they’re hungry.”","“The first guardian is dead,” Eva says. “Strahd has noticed you now. Beware kindness.”","“The mill grinds no more,” Eva whispers. “Vallaki’s smile hides a knife. Move on.”","Eva turns a card face down. “Death walked beside the knights. They are gone. Strahd waits, alone.”","“The cards are blank,” Eva says, and for the first time she smiles. “Free fates are the hardest to read.”"],
+ismark:["Ismark grips his sword. “My father is dead and my sister Ireena is hunted. Get her to Vallaki, I beg you.”","“You cleared the house,” Ismark says. “Ireena sleeps easier. Strahd’s eyes still find her.”","“Ireena asked me to thank you,” he says. “The hag is dead. Let her be safe.”","“The dragon-knights fell?” Ismark whispers. “Then nothing stands between the Count and us.”","Ismark lowers his sword for the first time. “Ireena is free. Barovia is free. I don’t know what to do now.”"]};
 const $=id=>document.getElementById(id);
 let FX=null,SK=false;
-const SKL={fire:2,heal:4,bash:6},SKC={fire:4,heal:5,bash:6},SKN={fire:"🔥 Fireball",heal:"💚 Mend",bash:"🛡 Shield Bash"},SKD={fire:"hit + burn 3 turns",heal:"restore 40% HP",bash:"hit + stun"};
+const SKL={fire:2,heal:4,bash:6},SKC={fire:4,heal:5,bash:6},SKN={fire:"🔥 Sacred Flame",heal:"🕯 Lay on Hands",bash:"🛡 Shield Bash"},SKD={fire:"hit + burn 3 turns",heal:"restore 40% HP",bash:"hit + stun"};
 const MM=()=>4+S.lvl*2+rb(3);
 Object.assign(SKL,{lance:2,siphon:4,dance:6});Object.assign(SKC,{lance:5,siphon:6,dance:7});
-Object.assign(SKN,{lance:"❄ Frost Lance",siphon:"🩸 Soul Siphon",dance:"🗡 Blade Dance"});
+Object.assign(SKN,{lance:"🌙 Moonbeam",siphon:"🩸 Soul Drain",dance:"🗡 Silver Flurry"});
 Object.assign(SKD,{lance:"hit + chill (-40% dmg)",siphon:"hit + heal same amount",dance:"3 quick strikes"});
 const skl=()=>S.lo;const ALT={fire:"lance",lance:"fire",heal:"siphon",siphon:"heal",bash:"dance",dance:"bash"},UN={lance:1,dance:2,siphon:3},own=k=>!UN[k]||S.ng>=UN[k];
 function swap(i){const a=ALT[S.lo[i]];if(own(a)){S.lo[i]=a;sfx("coin")}draw()}
@@ -174,59 +145,66 @@ Skeleton:["#2a2a2a #f1ede0 #b8b2a0 #8b5cf6 #ef4444",SH.hu],
 Yeti:["#1e3a5f #f1f5f9 #a5b4c8 #7dd3fc #1d4ed8",SH.be],
 "Frost Archer":["#102a43 #fcd9b6 #2563eb #93c5fd #ffffff",SH.hu],
 "Frost Wyrm":["#082f49 #22d3ee #0e7490 #f8fafc #facc15",SH.be],
-"The Hollow King":["#05050f #4c1d95 #2e1065 #e879f9 #f0abfc",SH.im]};
-const ZB=["linear-gradient(#9ad47a,#5b8f3a)","linear-gradient(#8a7560,#3a2f26)","linear-gradient(#8a4332,#2a1512)","linear-gradient(#bfe3f7,#e8f4fb)"],VB="linear-gradient(#f6c177,#b9824a)";
+"Vestige of the Dark Powers":["#05050f #4c1d95 #2e1065 #e879f9 #f0abfc",SH.im]};
+Object.assign(SP,{Hero:["#1a1216 #e0c2a6 #5a1a2a #b8962e #ffffff",SH.hu],
+Zombie:["#1b241a #8fae80 #55704a #7a2e2e #f5e6a0",SH.hu],"Dire Wolf":["#1a1a22 #6b6b78 #3f3f4d #e8e8e8 #ff5a3c",SH.be],"Animated Armor":["#1a1a22 #9aa3b0 #5a6270 #c9a227 #ff7a1a",SH.go],
+"Shambling Mound":["#0f1f0f #3f7a3a #2a5228 #8cc152 #ffd23f",SH.go],"Needle Blight":["#1a2a12 #6b8f3a #3f5f22 #c9d86a #ffffff",SH.im],Mongrelfolk:["#2a1f1a #a88a6a #6a523a #c86a5a #ffffff",SH.hu],
+Ghoul:["#1f1f1a #a5b08a #6a7355 #e8e0c0 #ff4040",SH.be],Morgantha:["#1a0f24 #7a4a8a #4a2a5a #c08ad0 #ffd23f",SH.hu],Specter:["#101830 #9cb3e0 #5a74b0 #e0e8ff #ffffff",SH.gh],
+Banshee:["#1a1030 #c8a8e8 #7a5aa8 #ffffff #ff6aa0",SH.gh],"Ghost Knight":["#0e1620 #7a8fa8 #44566c #c0d0e0 #6ad0ff",SH.hu],"Vladimir Horngaard":["#0a0f18 #5a7088 #2e3f54 #c0c8d8 #ff4a3a",SH.hu],
+"Vampire Spawn":["#1a0a10 #c8b0b0 #6a2030 #b01030 #ff3030",SH.hu],Gargoyle:["#1a1a20 #7a7a88 #44444f #c0c0d0 #ff3030",SH.im],"Swarm of Bats":["#14101a #4a3a5a #2a2036 #8a6aa0 #ff4040",SH.ba],
+"Strahd von Zarovich":["#0a0508 #e8e0e0 #5a0a18 #d4af37 #e01030",SH.hu],"Vestige of the Dark Powers":["#05050a #b06a10 #3a2208 #ffcf5a #ffffff",SH.im]});
+const ZB=["linear-gradient(#3a4a3e,#141a16)","linear-gradient(#4a3f4f,#1a141d)","linear-gradient(#3a4660,#12151f)","linear-gradient(#4a1a22,#120508)"],VB="linear-gradient(#4a3a34,#171110)";
 function hue(c,d){let r=parseInt(c.slice(1,3),16)/255,g=parseInt(c.slice(3,5),16)/255,b=parseInt(c.slice(5,7),16)/255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;if(mx!=mn){const dd=mx-mn;s=l>.5?dd/(2-mx-mn):dd/(mx+mn);h=mx==r?(g-b)/dd+(g<b?6:0):mx==g?(b-r)/dd+2:(r-g)/dd+4;h*=60}h=(h+d)%360;const f=n=>{const k=(n+h/30)%12,a=s*Math.min(l,1-l);return Math.round((l-a*Math.max(-1,Math.min(k-3,9-k,1)))*255).toString(16).padStart(2,"0")};return"#"+f(0)+f(8)+f(4)}
 function spr(n,px,cls,t){const d=SP[n]||SP.Slime,pal=d[0].split(" ").map(c=>t?hue(c,t*55):c),c=document.createElement("canvas");c.width=c.height=8;c.style.width=c.style.height=px+"px";c.className=cls||"";const x=c.getContext("2d");
  d[1].split("/").forEach((r,y)=>[...r].forEach((ch,i)=>{if(ch==".")return;x.fillStyle=pal[+ch];x.fillRect(i,y,1,1);x.fillRect(7-i,y,1,1)}));return c}
 function stage(){if(S.view=="fight"&&S.foe&&S.sn[S.foe.n]==null)S.sn[S.foe.n]=0;
  if(FX=="foe")sfx("hit");if(FX=="hero")sfx("hurt");if(FX=="in")sfx("in");
  const st=$("stage"),town=["village","tavern","store","smith","board"].includes(S.view);
- st.style.background=town?VB:ZB[S.zone];st.className="stage"+(FX=="hero"?" shake":"");st.style.display=S.view=="zone"?"none":"flex";st.innerHTML="";
+ st.style.background=town?VB:ZB[S.zone];st.className="stage"+(FX=="hero"?" shake":"");st.innerHTML="";
  st.appendChild(spr("Hero",64,FX=="hero"?"hit":""));
  if(S.view=="fight"&&S.foe)st.appendChild(spr(S.foe.base||S.foe.n,S.foe.boss?136:104,FX=="in"?"in":FX=="foe"?"hit":"",S.foe.t||0));
  FX=null}
-const fresh=()=>({lvl:1,xp:0,hp:30,mhp:30,gold:25,w:0,a:0,pot:1,bomb:0,trink:0,px:0,py:0,mo:{},cd:0,ng:0,lo:["fire","heal","bash"],sn:{},hd:0,mute:false,ev:null,mp:6,q:null,qx:{},rq:{},rel:[],sb:null,scene:null,boss:0,steps:0,zone:0,view:"village",foe:null,def:false,log:["Welcome to Hearthmoor. A sword, a potion, and a bit of gold. Time to be a hero."]});
-let S;try{S=JSON.parse(localStorage.getItem("pocketrealm")||"null")}catch(e){}
+const fresh=()=>({lvl:1,xp:0,hp:30,mhp:30,gold:25,w:0,a:0,pot:1,bomb:0,trink:0,dr:0,sk:{},stk:0,tk:[3,5,6].sort(()=>Math.random()-.5),ng:0,lo:["fire","heal","bash"],sn:{},hd:0,mute:false,ev:null,mp:6,q:null,qx:{},rq:{},rel:[],sb:null,scene:null,boss:0,steps:0,zone:0,view:"village",foe:null,def:false,log:["The mists close behind you. A sword, a potion, a little gold. Barovia waits, and so does something worse."]});
+let S;try{S=JSON.parse(localStorage.getItem("pocketbarovia")||"null")}catch(e){}
 S=S&&S.mhp?Object.assign(fresh(),S,{view:(S.view==="fight"||S.view==="scene")?"village":S.view,foe:null,scene:null,sb:null,q:S.q&&S.q.id?S.q:null}):fresh();
 const atk=()=>3+S.lvl*2+W[S.w][1]+rb(1), df=()=>1+S.lvl+A[S.a][1]+rb(2), need=()=>15+S.lvl*S.lvl*10;
 const say=t=>{S.log.push(t);if(S.log.length>5)S.log.shift()};
-const save=()=>{try{localStorage.setItem("pocketrealm",JSON.stringify(S))}catch(e){}};
-const go=v=>{S.view=v;draw()};
+const save=()=>{try{localStorage.setItem("pocketbarovia",JSON.stringify(S))}catch(e){}};
+const go=v=>{if(v=="village"&&S.view!="fight"&&S.boss>=1&&S.boss<=3&&!S.sk[S.boss]){S.sk[S.boss]=1;return stalk()}S.view=v;draw()};
 function gain(xp,g){S.gold+=g;S.xp+=xp;let m=`+${xp} XP, +${g} gold.`;
  while(S.xp>=need()){S.xp-=need();S.lvl++;setTimeout(()=>sfx("lvl"),450);S.mhp+=8;S.hp=S.mhp;S.mp=MM();for(const k of skl())if(SKL[k]==S.lvl)m+=` 🔥 Learned ${SKN[k]}!`;m+=` ✨ Level ${S.lvl}! Fully healed.`}say(m)}
-function explore(F){const z=Z[S.zone],r=F==null?Math.random():F;S.steps++;
- if(r<.55){const e=z.e[rnd(0,z.e.length-1)];S.foe={n:e[0],hp:e[1],mhp:e[1],a:e[2],xp:e[3],g:e[4],boss:0};scale();S.def=S.crit=S.stun=false;SK=false;FX="in";say(`A wild ${e[0]} appears!`);S.view="fight";S.cd=5;if(Math.random()<.12){say("⚠ Ambush! It strikes first!");foeTurn()}}
+function explore(){const z=Z[S.zone],r=Math.random();S.steps++;S.dr=Math.min(100,S.dr+2);
+ if(r<.55){const e=z.e[rnd(0,z.e.length-1)];S.foe={n:e[0],hp:e[1],mhp:e[1],a:e[2],xp:e[3],g:e[4],boss:0};scale();S.def=S.crit=S.stun=false;SK=false;FX="in";say(`A wild ${e[0]} appears!`);S.view="fight";if(Math.random()<.12){say("⚠ Ambush! It strikes first!");foeTurn()}}
  else if(r<.8){const g=rnd(5,12)*(S.zone+1);S.gold+=g;say(`You find a chest with ${g} gold!`);}
  else if(Math.random()<.6)event();else say(["Wind rustles through the trees. Nothing here.","You find old footprints, and follow them for a while.","A quiet clearing. You catch your breath.","Strange carvings on a rock. Nobody knows what they mean."][rnd(0,3)]);
  draw()}
-function boss(){const b=Z[S.zone].b;S.foe={n:b[0],hp:b[1],mhp:b[1],a:b[2],xp:b[3],g:b[4],boss:1};scale();S.def=S.crit=S.stun=false;SK=false;FX="in";say(`⚠ ${b[0]} appears!`);go("fight")}
-function foeTurn(){const f=S.foe;if(S.stun){S.stun=false;say(`${f.n} is stunned and loses its turn!`);return}let raw=f.a+rnd(-1,2);const t=f.t||0;if(t>=3&&f.hp<f.mhp*.35)raw=Math.ceil(raw*1.3);if(t>=1&&Math.random()<.12){raw=Math.ceil(raw*1.5);say(`💢 ${f.n} lands a heavy blow!`)}let d=Math.max(Math.ceil(raw*.35),raw-df());if(S.def)d=Math.ceil(d/2);if(f.chill>0){f.chill--;d=Math.max(1,Math.ceil(d*.6))}S.hp-=d;const g=S.def;S.def=false;FX="hero";say(`${f.n} hits you for ${d}.`);if(g&&S.hp>0){const c=Math.ceil(atk()*.6);f.hp-=c;S.crit=true;say(`🛡 Counter! You hit back for ${c}. Next attack is a power strike.`);if(f.hp<=0){win();return}}
- if(S.hp<=0){const l=Math.floor(S.gold/3);S.gold-=l;S.hp=Math.ceil(S.mhp/2);S.foe=null;say(`You black out… and wake in the tavern. Lost ${l} gold.`);if(S.gold<15&&!S.pot){S.pot=1;say("Marta tucks a potion into your pack. “On the house, hero.”")}S.view="village"}}
+function boss(){const b=Z[S.zone].b;S.foe={n:b[0],hp:b[1],mhp:b[1],a:b[2],xp:b[3],g:b[4],boss:1};scale();if(S.zone==3){const m=3-[3,5,6].filter(r=>S.rel.includes(r)).length;S.foe.hp=S.foe.mhp=Math.ceil(S.foe.mhp*(1+.4*m));S.foe.a=Math.ceil(S.foe.a*(1+.1*m));if(m)say(`Strahd laughs. “Without ${m} of the treasures, you are nothing.”`)}S.def=S.crit=S.stun=false;SK=false;FX="in";say(`⚠ ${b[0]} appears!`);go("fight")}
+function foeTurn(){const f=S.foe;if(S.stun){S.stun=false;say(`${f.n} is stunned and loses its turn!`);return}let raw=Math.ceil((f.a+rnd(-1,2))*(1+S.dr*.004));const t=f.t||0;if(t>=3&&f.hp<f.mhp*.35)raw=Math.ceil(raw*1.3);if(t>=1&&Math.random()<.12){raw=Math.ceil(raw*1.5);say(`💢 ${f.n} lands a heavy blow!`)}let d=Math.max(Math.ceil(raw*.35),raw-df());if(S.def)d=Math.ceil(d/2);if(f.chill>0){f.chill--;d=Math.max(1,Math.ceil(d*.6))}S.hp-=d;const g=S.def;S.def=false;FX="hero";say(`${f.n} hits you for ${d}.`);if(g&&S.hp>0){const c=Math.ceil(atk()*.6);f.hp-=c;S.crit=true;say(`🛡 Counter! You hit back for ${c}. Next attack is a power strike.`);if(f.hp<=0){win();return}}
+ if(S.hp<=0&&f.stalk){S.hp=1;S.foe=null;S.view="village";say("Strahd lets you crawl away, bleeding. “Not yet, little hero.”");return}if(S.hp<=0){const l=Math.floor(S.gold/3);S.gold-=l;S.hp=Math.ceil(S.mhp/2);S.foe=null;say(`Darkness… you wake on the tavern floor, the mists pressed to the glass. Lost ${l} gold.`);if(S.gold<15&&!S.pot){S.pot=1;say("Bildrath tucks a potion into your pack. “On the house, hero.”")}S.view="village"}}
 function win(){const f=S.foe;S.sn[f.n]=(S.sn[f.n]||0)+1;sfx("win");say(`${f.n} is defeated!`);gain(f.xp||50,f.g);
- if(f.boss&&f.hid){S.hd=1;const nw=!S.rel.includes(8);if(nw)S.rel.push(8);S.scene=HS+(nw?" 🎁 Relic: "+rd(8):" Your crown burns brighter.");S.sb="village"}else if(f.boss){if(S.boss<=S.zone){S.scene=SC[S.zone];if(S.zone<3)say(`The way to ${Z[S.zone+1].n} is open.`)}S.boss=Math.max(S.boss,S.zone+1);S.steps=0}
+ if(f.boss&&f.hid){S.hd=1;const nw=!S.rel.includes(8);if(nw)S.rel.push(8);S.scene=HS+(nw?" 🎁 Relic: "+rd(8):" Your crown burns brighter.");S.sb="village"}else if(f.boss){if(S.boss<=S.zone){S.scene=SC[S.zone];if(S.zone<3)say(`The way to ${Z[S.zone+1].n} is open.`)}S.boss=Math.max(S.boss,S.zone+1);S.steps=0;S.dr=Math.max(0,S.dr-25)}
  else{if(Math.random()<.4){S.trink++;say("You pick up a monster trinket. 🦴")}const q=S.q;if(q&&q.t=="kill"&&q.m==f.n&&q.n<q.g){q.n++;say(q.n>=q.g?"📜 Quest objective complete! Report to the tavern board.":`📜 Quest: ${q.n}/${q.g} ${pl(f.n)}`)}}
  S.foe=null;S.view=S.scene?"scene":"zone"}
 function act(k){const f=S.foe;
  if(k=="menu"){SK=true;return draw()}if(k=="back"){SK=false;return draw()}
  if(SKC[k]){if(S.mp<SKC[k]||S.lvl<SKL[k])return;S.mp-=SKC[k];SK=false;
-  if(k=="fire"){const d=Math.ceil(atk()*.8)+rnd(0,2);f.hp-=d;f.burn=3;f.bd=Math.ceil(atk()*.3);FX="foe";say(`🔥 Fireball hits ${f.n} for ${d} and sets it ablaze!`);if(f.hp<=0)return win2()}
-  if(k=="heal"){const h=Math.min(Math.ceil(S.mhp*.4),S.mhp-S.hp);S.hp+=h;sfx("heal");say(`💚 Mend restores ${h} HP.`)}
+  if(k=="fire"){const d=Math.ceil(atk()*.8)+rnd(0,2);f.hp-=d;f.burn=3;f.bd=Math.ceil(atk()*.3);FX="foe";say(`🔥 Sacred Flame hits ${f.n} for ${d} and sets it ablaze!`);if(f.hp<=0)return win2()}
+  if(k=="heal"){const h=Math.min(Math.ceil(S.mhp*.4),S.mhp-S.hp);S.hp+=h;sfx("heal");say(`🕯 Lay on Hands restores ${h} HP.`)}
   if(k=="bash"){const d=Math.ceil(atk()*.9)+rnd(0,2);f.hp-=d;FX="foe";say(`🛡 Shield Bash hits for ${d}. ${f.n} is stunned!`);if(f.hp<=0)return win2();S.stun=true}
-  if(k=="lance"){const d=Math.ceil(atk())+rnd(0,2);f.hp-=d;f.chill=3;FX="foe";say(`❄ Frost Lance hits ${f.n} for ${d}. It’s chilled!`);if(f.hp<=0)return win2()}
-  if(k=="dance"){let t=0;for(let i=0;i<3;i++)t+=Math.max(1,Math.ceil(atk()*.55)+rnd(-1,2));f.hp-=t;FX="foe";say(`🗡 Blade Dance: three strikes for ${t} total!`);if(f.hp<=0)return win2()}
-  if(k=="siphon"){const d=Math.ceil(atk()*.9)+rnd(0,2);f.hp-=d;const h=Math.min(d,S.mhp-S.hp);S.hp+=h;FX="foe";sfx("heal");say(`🩸 Soul Siphon drains ${d} and heals ${h}.`);if(f.hp<=0)return win2()}}
+  if(k=="lance"){const d=Math.ceil(atk())+rnd(0,2);f.hp-=d;f.chill=3;FX="foe";say(`🌙 Moonbeam hits ${f.n} for ${d}. It’s chilled!`);if(f.hp<=0)return win2()}
+  if(k=="dance"){let t=0;for(let i=0;i<3;i++)t+=Math.max(1,Math.ceil(atk()*.55)+rnd(-1,2));f.hp-=t;FX="foe";say(`🗡 Silver Flurry: three strikes for ${t} total!`);if(f.hp<=0)return win2()}
+  if(k=="siphon"){const d=Math.ceil(atk()*.9)+rnd(0,2);f.hp-=d;const h=Math.min(d,S.mhp-S.hp);S.hp+=h;FX="foe";sfx("heal");say(`🩸 Soul Drain drains ${d} and heals ${h}.`);if(f.hp<=0)return win2()}}
  if(k=="atk"){let d=Math.max(1,atk()+rnd(-1,3)),p=S.crit;if(p){d=Math.ceil(d*1.5);S.crit=false}f.hp-=d;FX="foe";say(`${p?"💥 Power strike! ":""}You hit ${f.n} for ${d}.`);if(f.hp<=0)return win2()}
  if(k=="def"){S.def=true;say("You raise your guard: half damage, plus a counter-strike!")}
  if(k=="pot"){if(!S.pot)return;S.pot--;const h=Math.min(35,S.mhp-S.hp);S.hp+=h;sfx("heal");say(`You drink a potion: +${h} HP.`)}
  if(k=="bomb"){if(!S.bomb)return;S.bomb--;const d=25+S.lvl*2;f.hp-=d;say(`💣 Bomb! ${d} damage.`);if(f.hp<=0)return win2()}
- if(k=="run"){if(f.boss){say("You can’t flee from a boss!")}else if(Math.random()<.6){say("You escape!");S.foe=null;return go("zone")}else say("You couldn’t get away!")}
- S.mp=Math.min(MM(),S.mp+1);if(f.burn>0){f.burn--;f.hp-=f.bd;say(`🔥 ${f.n} burns for ${f.bd}.`);if(f.hp<=0)return win2()}if(f.t>=2){const r=Math.ceil(f.mhp*.04);f.hp=Math.min(f.mhp,f.hp+r)}foeTurn();draw()}
+ if(k=="run"){if(f.boss){say("You can’t flee from a boss!")}else if(Math.random()<.6){say("You escape!");S.foe=null;return go(f.stalk?"village":"zone")}else say("You couldn’t get away!")}
+ S.mp=Math.min(MM(),S.mp+1);if(f.burn>0){f.burn--;f.hp-=f.bd;say(`🔥 ${f.n} burns for ${f.bd}.`);if(f.hp<=0)return win2()}if(f.t>=2){const r=Math.ceil(f.mhp*.04);f.hp=Math.min(f.mhp,f.hp+r)}foeTurn();if(S.foe&&S.foe.stalk&&++S.stk>=4){say("Strahd tires of the game. “We meet again at my castle.” He is gone.");S.foe=null;S.view="village"}draw()}
 const win2=()=>{win();draw()};
 const buy=(t,i)=>{sfx("coin");if(t=="pot"){if(S.gold<15)return;S.gold-=15;S.pot++;say("Bought a potion.")}
  else if(t=="bomb"){if(S.gold<25)return;S.gold-=25;S.bomb++;say("Bought a bomb.")}
  else{const L=t=="w"?W:A,it=L[i];if(S.gold<it[2])return;S.gold-=it[2];S[t]=i;say(`Bought ${it[0]}!`)}draw()};
-const rest=()=>{if(S.gold<10)return say("“No coin, no bed,” says the barkeep.")||draw();S.gold-=10;S.hp=S.mhp;S.mp=MM();say("You sleep soundly. Fully rested. 💤");draw()};
+const rest=()=>{if(S.gold<10)return say("“No coin, no bed,” says the barkeep.")||draw();S.gold-=10;S.hp=S.mhp;S.mp=MM();S.dr=Math.max(0,S.dr-(Math.random()<.25?10:35));say("You sleep, fitfully. HP and MP restored. 💤");draw()};
 const qd=q=>q.t=="kill"?`Slay ${q.g} ${pl(q.m)}`:`Deliver ${q.g} trinkets`;
 const qok=q=>q.t=="kill"?q.n>=q.g:S.trink>=q.g;
 function mk(z,i){const g=rnd(3,5),id="r"+z+i;
@@ -234,13 +212,13 @@ function mk(z,i){const g=rnd(3,5),id="r"+z+i;
  return{id,t:"trink",g:g+1,n:0,gold:Math.ceil((g+1)*(9+z*6)*1.25),xp:(g+1)*(4+z*5)}}
 const rqs=z=>S.rq[z]||(S.rq[z]=[0,1].map(i=>mk(z,i)));
 const ql=z=>[...QS[z].filter((x,i)=>!S.qx[x.id]&&(i==0||S.qx[QS[z][i-1].id])).map(x=>x.m?{...x,m:x.m+tn()}:x),...rqs(z).filter(x=>!S.qx[x.id])];
-const qtake=i=>{if(S.q)return;const x=ql(BZ)[i];if(!x)return;S.q=JSON.parse(JSON.stringify(x));S.q.n=0;say(x.ti?`📜 ${x.ti}: ${x.a}`:`📜 Quest accepted: ${qd(x)}.`);draw()};
+const qtake=i=>{if(S.q)return;const x=ql(BZ)[i];if(!x)return;S.q=JSON.parse(JSON.stringify(x));S.q.n=0;if(typeof S.q.rel=="string")S.q.rel=S.tk[+S.q.rel[1]];say(x.ti?`📜 ${x.ti}: ${x.a}`:`📜 Quest accepted: ${qd(x)}.`);draw()};
 const qturn=()=>{const q=S.q;if(!q||!qok(q))return;if(q.t=="trink")S.trink-=q.g;S.qx[q.id]=1;S.q=null;const dup=q.rel!=null&&S.rel.includes(q.rel);if(dup)q.gold*=2;let m=(q.o?q.o+" ":"")+`+${q.gold} gold, +${q.xp} XP`;
  if(dup)m+=" (relic already owned: double gold)";else if(q.rel!=null){S.rel.push(q.rel);m+=`. 🎁 Relic: ${rd(q.rel)}`}
  sfx("coin");gain(q.xp,q.gold);S.scene=m;S.sb="board";S.view="scene";draw()};
 const qdrop=()=>{S.q=null;say("You tear the notice in half.");draw()};
 const rumor=()=>{say(vic()&&RV[S.boss]||RUM[S.boss]);draw()};
-const chat=w=>{if(w=="stranger"&&all8()&&!S.hd){say("The stranger stares at your relics, which glow in unison. “Eight pieces of the old fire. The Hollow King’s throne has waited for you. Go when you are ready.”");return draw()}say((vic()&&CV[w][S.boss])||CH[w][S.boss]||CH[w][0]);draw()};
+const chat=w=>{if(w=="stranger"&&all8()&&!S.hd){say("Madam Eva sweeps her cards aside. “Eight treasures answered you. Beneath Mount Ghakis the Amber Temple wakes. Go, if you dare.”");return draw()}say((vic()&&CV[w][S.boss])||CH[w][S.boss]||CH[w][0]);if(w=="stranger")say(tarokka());draw()};
 const contin=()=>{const t=S.sb||"zone";S.sb=null;S.scene=null;go(t)};
 const sell=()=>{if(!S.trink)return;const g=S.trink*10;say(`Sold ${S.trink} trinkets for ${g} gold. 🪙`);S.gold+=g;S.trink=0;draw()};
 const b=(l,f,c="",d=false)=>`<button class="${c}" ${d?"disabled":""} onclick="${f}">${l}</button>`;
@@ -248,7 +226,7 @@ function draw(){
  $("hud").innerHTML=`<div class="lbl"><span>Lv ${S.lvl} Hero${S.ng?" · NG+"+S.ng:""}</span><span>🪙 ${S.gold}</span></div>
  <div class="bar"><i style="width:${Math.max(0,S.hp/S.mhp*100)}%"></i></div><div class="lbl"><span>HP ${Math.max(0,S.hp)}/${S.mhp}</span><span>XP ${S.xp}/${need()}</span></div>
  <div class="bar x"><i style="width:${S.xp/need()*100}%"></i></div>
- <div class="stats"><span>⚔ ${atk()} (${W[S.w][0]})</span><span>🛡 ${df()} (${A[S.a][0]})</span><span>✨ ${S.mp}/${MM()}</span><span>🧪 ${S.pot}</span><span>💣 ${S.bomb}</span></div>${S.q?`<div class="lbl" style="margin-top:6px"><span>📜 ${qd(S.q)}</span><span>${S.q.t=="kill"?S.q.n:S.trink}/${S.q.g}</span></div>`:""}`;
+ <div class="lbl" style="margin-top:6px"><span>Dread</span><span>${S.dr}</span></div><div class="bar d"><i style="width:${S.dr}%"></i></div><div class="stats"><span>⚔ ${atk()} (${W[S.w][0]})</span><span>🛡 ${df()} (${A[S.a][0]})</span><span>✨ ${S.mp}/${MM()}</span><span>🧪 ${S.pot}</span><span>💣 ${S.bomb}</span></div>${S.q?`<div class="lbl" style="margin-top:6px"><span>📜 ${qd(S.q)}</span><span>${S.q.t=="kill"?S.q.n:S.trink}/${S.q.g}</span></div>`:""}`;
  stage();let h="",v=S.view;
  if(v=="fight"){const f=S.foe;$("log").innerHTML=`<div class="foe"><b>${f.boss?"👑 ":""}${f.n}</b><div class="bar"><i style="width:${f.hp/f.mhp*100}%"></i></div><small>${Math.max(0,f.hp)}/${f.mhp} HP</small>${f.burn>0?" 🔥":""}${f.chill>0?" ❄":""}${S.crit?'<br><b style="font-size:14px">⚡ Power strike ready!</b>':""}</div><hr style="border:0;border-top:1px solid var(--line)">`+S.log.slice(-3).map(x=>`<p>${x}</p>`).join("");
   h=b("⚔ Attack","act('atk')","p")+b("🛡 Guard<br><small>½ dmg + counter</small>","act('def')")+b(`🧪 Potion (${S.pot})`,"act('pot')","",!S.pot||S.hp>=S.mhp)+b(`💣 Bomb (${S.bomb})`,"act('bomb')","",!S.bomb)+b("🏃 Flee","act('run')","",S.foe.boss)+b("✨ Skills","act('menu')","",S.lvl<2);
@@ -257,7 +235,7 @@ function draw(){
  $("log").innerHTML=S.log.map(x=>`<p>${x}</p>`).join("");
  if(v=="scene"){$("log").innerHTML=`<p style="font-style:italic;font-weight:normal">${S.scene}</p>`;h=b("Continue ▶","contin()","p full")}
  if(v=="board"){BZ=Math.min(BZ,S.boss,3);const q=S.q,L=ql(BZ);
-  h=`<div class="full card" style="margin:0"><b>📜 Quest Board</b><br><small>${q?`Active: ${q.ti||qd(q)} · ${qd(q)} (${q.t=="kill"?q.n:S.trink}/${q.g})`:Z[BZ].n+": "+(L.length?L.length+" job(s) posted":"nothing left. No more work here.")}</small></div>`;
+  h=`<div class="full card" style="margin:0"><b>📜 Notice Board</b><br><small>${q?`Active: ${q.ti||qd(q)} · ${qd(q)} (${q.t=="kill"?q.n:S.trink}/${q.g})`:Z[BZ].n+": "+(L.length?L.length+" job(s) posted":"nothing left. No more work here.")}</small></div>`;
   if(q)h+=b("✅ Turn in","qturn()","p",!qok(q))+b("✖ Abandon","qdrop()");
   else{if(S.boss>0)for(let i=0;i<=Math.min(S.boss,3);i++)h+=b(Z[i].n,`BZ=${i};draw()`,i==BZ?"p":"");
    L.forEach((x,i)=>h+=b(`${x.ti?"⭐ "+x.ti:qd(x)}<br><small>${qd(x)} · ${x.gold}g ${x.xp}xp${x.rel!=null?" · 🎁 relic":""}</small>`,`qtake(${i})`,"full"))}
@@ -268,19 +246,17 @@ function draw(){
   h=(S.ng?[...Array(S.ng+1).keys()].map(i=>b(i?"+"+i:"Base",`BT=${i};draw()`,i==t?"p":"")).join(""):"")+`<div class="full card" style="margin:0;max-height:58vh;overflow:auto"><b>📖 Bestiary</b> <small>${dc}/16 discovered</small>${ALL.filter(m=>!m.hid||S.sn[nm(m)]!=null).map(rw).join("")}</div>`+b("🏠 Village","go('village')","full")}
  if(v=="loadout"){h=`<div class="full card" style="margin:0"><b>🎒 Loadout</b><br><small>Tap a slot to swap between its two skills. New skills unlock with each New Game+.</small></div>`;
   [0,1,2].forEach(i=>{const k=S.lo[i],a=ALT[k],ok=own(a);h+=b(`${SKN[k]}<br><small>${ok?"⇄ "+SKN[a]:"🔒 "+SKN[a]+" at NG+"+UN[a]}</small>`,`swap(${i})`,"full",!ok)});h+=b("🏠 Village","go('village')","full")}
- if(v=="ngp"){const n=S.ng+1,e={1:"Unlocks ❄ Frost Lance.",2:"Unlocks 🗡 Blade Dance.",3:"Unlocks 🩸 Soul Siphon."}[n]||"";
+ if(v=="ngp"){const n=S.ng+1,e={1:"Unlocks 🌙 Moonbeam.",2:"Unlocks 🗡 Silver Flurry.",3:"Unlocks 🩸 Soul Drain."}[n]||"";
   h=`<div class="full card" style="margin:0"><b>🔁 New Game+ ${n}</b><br><small>Keep: relics, bestiary, skills, NG+ rank. Reset: level, gold, gear, potions, quests, story. Monsters return stronger and renamed “+${n}” (+100% HP, +60% ATK per rank; +1 land heavy blows, +2 regenerate, +3 enrage when hurt). Each rank has its own bestiary page and quests. ${e}</small></div>`+b("⚔ Begin","ng()","p")+b("Cancel","go('village')")}
- if(v=="village")h=`<div class="full card" style="margin:0"><b>Hearthmoor Village</b><br><small>Smoke curls from the chimneys. Where to?</small></div>`+b("🌲 Adventure","enter()","p")+b("🍺 Tavern","go('tavern')")+b("🧪 General Store","go('store')")+b("🔨 Blacksmith","go('smith')")+(all8()&&!S.hd?b("🗝 Hollow Throne","hollow()","full"):"")+(S.ng>0?b("🎒 Loadout","go('loadout')","full"):"")+(S.hd?b("🔁 New Game+","go('ngp')","full"):"")+b("📖 Bestiary","go('bestiary')","full");
- if(v=="zone"){const z=Z[S.zone],M=gm(S.zone);if(M.t[S.py][S.px]!=0)[S.px,S.py]=M.s;
-  $("log").innerHTML=S.log.slice(-2).map(x=>`<p>${x}</p>`).join("");
-  h=`<div class="full" style="text-align:center"><b>${z.n}${tn()}</b> <small>${S.boss>S.zone?"· boss defeated":"· 👑 lair to the north"}</small></div><div class="full" style="text-align:center"><canvas id="map" width="144" height="144" style="width:min(100%,324px);image-rendering:pixelated;border:1px solid var(--line);border-radius:8px"></canvas></div>
-  <div class="full" style="display:grid;grid-template-columns:repeat(3,68px);gap:6px;justify-content:center"><span></span>${b("▲","mv(0,-1)")}<span></span>${b("◀","mv(-1,0)")}<span></span>${b("▶","mv(1,0)")}<span></span>${b("▼","mv(0,1)")}<span></span></div>`
-  +(S.zone>0?b("◀ Prev zone","S.zone--;enter()"):"")+(S.zone<3?b("Next zone ▶","S.zone++;enter()","",S.boss<=S.zone):"")+b("🏠 Village","go('village')","full")}
- if(v=="tavern")h=b("🛏 Rest (10g)","rest()","p")+b("👂 Hear rumors","rumor()")+(S.boss>=1?b("🧙 The Stranger","chat('stranger')","full"):"")+b("📜 Quest Board","BZ=Math.min(S.zone,S.boss);go('board')","full")+b("🏠 Leave","go('village')","full");
- if(v=="store")h=b("🧪 Potion · 15g<br><small>heals 35</small>","buy('pot')")+b("💣 Bomb · 25g<br><small>big damage</small>","buy('bomb')")+b(`🦴 Sell trinkets (${S.trink})<br><small>10g each</small>`,"sell()","",!S.trink)+b("💬 Talk to Marta","chat('store')")+b("🏠 Leave","go('village')","full");
+ if(v=="village")h=`<div class="full card" style="margin:0"><b>Village of Barovia</b><br><small>Shuttered windows, grey smoke. Something watches. Where to?</small></div>`+b("🌲 Into the Mists","go('zone')","p")+b("🍺 Blood on the Vine","go('tavern')")+b("🧪 Bildrath’s Mercantile","go('store')")+b("🔨 Smithy","go('smith')")+(all8()&&!S.hd?b("🗝 Amber Temple","hollow()","full"):"")+(S.ng>0?b("🎒 Loadout","go('loadout')","full"):"")+(S.hd?b("🔁 New Game+","go('ngp')","full"):"")+b("📖 Bestiary","go('bestiary')","full");
+ if(v=="zone"){const z=Z[S.zone];h=`<div class="full card" style="margin:0"><b>${z.n}</b><br><small>Explored ${S.steps} steps${S.boss>S.zone?" · boss defeated":""}</small></div>`+b("🔍 Explore","explore()","p full")
+  +b(`👑 Challenge ${z.b[0]}`,"boss()","full",S.steps<4||S.boss>S.zone)
+  +(S.zone>0?b("◀ Prev zone","S.zone--;S.steps=0;draw()"):"")+(S.zone<3?b("Next zone ▶","S.zone++;S.steps=0;draw()","",S.boss<=S.zone):"")+b("🏠 Village","go('village')","full")}
+ if(v=="tavern")h=b("🛏 Rest (10g)","rest()","p")+b("👂 Hear rumors","rumor()")+b("🔮 Madam Eva","chat('stranger')","full")+b("⚔ Ismark & Ireena","chat('ismark')","full")+b("📜 Notice Board","BZ=Math.min(S.zone,S.boss);go('board')","full")+b("🏠 Leave","go('village')","full");
+ if(v=="store")h=b("🧪 Potion · 15g<br><small>heals 35</small>","buy('pot')")+b("💣 Bomb · 25g<br><small>big damage</small>","buy('bomb')")+b(`🦴 Sell trinkets (${S.trink})<br><small>10g each</small>`,"sell()","",!S.trink)+b("💬 Talk to Bildrath","chat('store')")+b("🏠 Leave","go('village')","full");
  if(v=="smith"){for(let i=1;i<W.length;i++){h+=b(`${W[i][0]}<br><small>+${W[i][1]} ⚔ · ${W[i][2]}g</small>`,`buy('w',${i})`,"",S.w>=i||S.gold<W[i][2])}
-  for(let i=1;i<A.length;i++){h+=b(`${A[i][0]}<br><small>+${A[i][1]} 🛡 · ${A[i][2]}g</small>`,`buy('a',${i})`,"",S.a>=i||S.gold<A[i][2])}h+=b("💬 Talk to Brann","chat('smith')","full")+b("🏠 Leave","go('village')","full")}
- $("acts").innerHTML=h;if(v=="zone")drawMap();save()}
+  for(let i=1;i<A.length;i++){h+=b(`${A[i][0]}<br><small>+${A[i][1]} 🛡 · ${A[i][2]}g</small>`,`buy('a',${i})`,"",S.a>=i||S.gold<A[i][2])}h+=b("💬 Talk to the smith","chat('smith')","full")+b("🏠 Leave","go('village')","full")}
+ $("acts").innerHTML=h;save()}
 $("snd").textContent="Sound: "+(S.mute?"off":"on");$("snd").onclick=e=>{e.preventDefault();S.mute=!S.mute;$("snd").textContent="Sound: "+(S.mute?"off":"on");sfx("coin");save()};
 $("reset").onclick=e=>{e.preventDefault();S=fresh();draw()};
 const box=$("codebox"),ta=$("code");
